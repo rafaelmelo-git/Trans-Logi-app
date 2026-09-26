@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trans-Logi — Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --asphalt:#1E2124;
+    --asphalt-soft:#2B2F34;
+    --concrete:#EAEAE4;
+    --paper:#FFFFFF;
+    --line:#F2B705;
+    --line-dark:#C99600;
+    --green:#2E7D5B;
+    --green-bg:#E7F1EC;
+    --red:#B23A2E;
+    --red-bg:#F7E9E7;
+    --steel:#5B6470;
+    --hair:#E2E1D9;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--concrete);
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--asphalt);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Oswald', sans-serif; margin:0; letter-spacing:0.2px;}
+
+  /* ---------- Page chrome ---------- */
+  .page-head{
+    max-width:1180px; margin:0 auto; padding:36px 24px 12px;
+  }
+  .page-head .kicker{color:var(--steel); font-size:13px; margin-bottom:6px;}
+  .page-head h1{font-size:30px; font-weight:600; color:var(--asphalt);}
+  .page-head p{color:var(--steel); font-size:14px; max-width:560px; line-height:1.5; margin-top:8px;}
+
+  .role-bar{
+    max-width:1180px; margin:18px auto 0; padding:0 24px;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .role-bar span.label{font-size:12px; color:var(--steel); margin-right:2px;}
+  .role-chip{
+    border:1px solid var(--hair); background:var(--paper); color:var(--asphalt);
+    padding:8px 14px; border-radius:20px; font-size:13px; cursor:pointer;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .role-chip.active{background:var(--asphalt); color:#fff; border-color:var(--asphalt);}
+  .role-chip:hover:not(.active){border-color:var(--asphalt);}
+
+  .frames{
+    max-width:1180px; margin:0 auto; padding:28px 24px 60px;
+    display:flex; gap:36px; align-items:flex-start; overflow-x:auto;
+  }
+  .frame-block{flex:0 0 auto; text-align:left;}
+  .frame-label{font-size:12px; color:var(--steel); margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+  .frame-label .dot{width:6px;height:6px;border-radius:50%;background:var(--line-dark);}
+
+  /* ---------- Device frame ---------- */
+  .device{
+    width:360px; height:740px;
+    background:var(--asphalt);
+    border-radius:36px;
+    padding:12px;
+    box-shadow:0 20px 40px -18px rgba(30,33,36,0.45);
+    position:relative;
+  }
+  .device .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:90px; height:18px; background:var(--asphalt); border-radius:0 0 12px 12px; z-index:5;
+  }
+  .screen{
+    background:var(--paper);
+    width:100%; height:100%;
+    border-radius:26px;
+    overflow:hidden;
+    position:relative;
+    display:flex; flex-direction:column;
+  }
+  .screen-scroll{flex:1; overflow-y:auto; -ms-overflow-style:none; scrollbar-width:none;}
+  .screen-scroll::-webkit-scrollbar{display:none;}
+
+  /* ---------- Login screen ---------- */
+  .login-screen{
+    height:100%; display:flex; flex-direction:column; justify-content:space-between;
+    padding:0;
+  }
+  .login-top{padding:56px 28px 0;}
+  .login-mark{
+    width:44px;height:44px;border-radius:10px;background:var(--asphalt);
+    display:flex;align-items:center;justify-content:center; margin-bottom:22px;
+  }
+  .login-mark svg{width:24px;height:24px;stroke:var(--line);}
+  .login-top h1{font-size:26px; font-weight:600; line-height:1.15;}
+  .login-top p{color:var(--steel); font-size:13.5px; margin-top:10px; line-height:1.55; max-width:260px;}
+  .login-bottom{padding:0 28px 40px;}
+  .btn-google{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+    background:var(--paper); border:1px solid var(--hair); border-radius:10px;
+    padding:13px 16px; font-size:14px; font-weight:500; color:var(--asphalt);
+    cursor:pointer;
+  }
+  .btn-google:hover{border-color:var(--asphalt);}
+  .login-fineprint{font-size:11.5px; color:var(--steel); text-align:center; margin-top:16px; line-height:1.5;}
+  .login-error{
+    display:none; align-items:flex-start; gap:8px; background:var(--red-bg); color:var(--red);
+    border-radius:10px; padding:10px 12px; font-size:12.5px; margin-top:14px; line-height:1.4;
+  }
+  .login-error.show{display:flex;}
+  .login-strip{height:5px; width:100%; background:linear-gradient(90deg, var(--line), var(--line-dark)); }
+
+  /* ---------- App shell ---------- */
+  .app-topbar{
+    padding:18px 20px 12px; border-bottom:1px solid var(--hair); flex-shrink:0;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .app-topbar .title-group h2{font-size:18px; font-weight:600;}
+  .app-topbar .title-group .sub{font-size:11.5px; color:var(--steel); margin-top:2px;}
+  .role-badge{
+    font-size:10.5px; font-weight:600; color:var(--asphalt); background:var(--line);
+    padding:4px 9px; border-radius:20px; white-space:nowrap;
+  }
+
+  .panel{display:none; padding:18px 20px 24px;}
+  .panel.active{display:block;}
+
+  /* filter chips */
+  .chip-row{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+  .chip{
+    font-size:12px; padding:6px 12px; border-radius:16px; border:1px solid var(--hair);
+    color:var(--steel); cursor:pointer; background:var(--paper);
+  }
+  .chip.active{background:var(--asphalt); color:#fff; border-color:var(--asphalt);}
+
+  /* KPI hero + secondary */
+  .kpi-hero{
+    border:1px solid var(--hair); border-radius:var(--radius); padding:18px 18px 16px; margin-bottom:12px;
+    position:relative; overflow:hidden;
+  }
+  .kpi-hero::before{
+    content:""; position:absolute; right:-30px; top:-30px; width:100px; height:100px;
+    background:var(--line); opacity:0.12; border-radius:50%;
+  }
+  .kpi-hero .label{font-size:12px; color:var(--steel);}
+  .kpi-hero .value{font-size:34px; font-weight:500; margin-top:4px;}
+  .kpi-hero .forecast{font-size:12px; color:var(--green); margin-top:6px;}
+  .kpi-secondary{display:flex; gap:10px; margin-bottom:18px;}
+  .kpi-card{
+    flex:1; border:1px solid var(--hair); border-radius:12px; padding:12px 12px;
+  }
+  .kpi-card .label{font-size:11px; color:var(--steel);}
+  .kpi-card .value{font-size:18px; font-weight:600; margin-top:4px;}
+  .kpi-card .value.pos{color:var(--green);}
+  .kpi-card .value.neg{color:var(--red);}
+
+  .section-title{
+    font-size:13.5px; font-weight:600; margin:20px 0 10px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .section-title .see-all{font-size:11.5px; color:var(--steel); font-weight:400; cursor:pointer;}
+
+  .chart-box{border:1px solid var(--hair); border-radius:var(--radius); padding:14px; margin-bottom:6px;}
+  .chart-box canvas{max-height:150px;}
+
+  .rank-toggle{display:flex; gap:6px; margin-bottom:10px;}
+  .rank-toggle button{
+    flex:1; padding:7px; font-size:12px; border-radius:8px; border:1px solid var(--hair);
+    background:var(--paper); color:var(--steel); cursor:pointer;
+  }
+  .rank-toggle button.active{background:var(--asphalt-soft); color:#fff; border-color:var(--asphalt-soft);}
+  .rank-list{display:none;}
+  .rank-list.active{display:block;}
+  .rank-item{
+    display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--hair);
+  }
+  .rank-item:last-child{border-bottom:none;}
+  .rank-item .pos{
+    width:22px;height:22px;border-radius:6px;background:var(--concrete); color:var(--asphalt);
+    font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .rank-item .meta{flex:1;}
+  .rank-item .meta .t{font-size:13px; font-weight:500;}
+  .rank-item .meta .s{font-size:11px; color:var(--steel);}
+  .rank-item .num{font-size:13px; font-weight:600;}
+
+  /* lists (financeiro / frota / viagens) */
+  .list-row{
+    display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--hair);
+  }
+  .list-row:last-child{border-bottom:none;}
+  .list-icon{
+    width:36px;height:36px;border-radius:9px;background:var(--concrete); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .list-icon svg{width:17px;height:17px; stroke:var(--asphalt);}
+  .list-meta{flex:1; min-width:0;}
+  .list-meta .t{font-size:13.5px; font-weight:500;}
+  .list-meta .s{font-size:11.5px; color:var(--steel); margin-top:2px;}
+  .list-value{text-align:right; flex-shrink:0;}
+  .list-value .amt{font-size:13.5px; font-weight:600;}
+  .list-value .amt.pos{color:var(--green);}
+  .list-value .amt.neg{color:var(--red);}
+  .status-tag{
+    font-size:10px; padding:2px 8px; border-radius:10px; margin-top:4px; display:inline-block;
+  }
+  .status-tag.pago{background:var(--green-bg); color:var(--green);}
+  .status-tag.pendente{background:#FBF2DA; color:#8A6300;}
+  .status-tag.andamento{background:#FBF2DA; color:#8A6300;}
+  .status-tag.concluida{background:var(--green-bg); color:var(--green);}
+  .status-tag.manutencao{background:var(--red-bg); color:var(--red);}
+  .status-tag.aguardando{background:var(--red-bg); color:var(--red);}
+
+  .fab{
+    position:absolute; right:18px; bottom:82px; width:48px; height:48px; border-radius:50%;
+    background:var(--asphalt); display:flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 8px 18px -6px rgba(30,33,36,0.5); z-index:20;
+  }
+  .fab svg{width:20px;height:20px; stroke:var(--line);}
+  .btn-secondary-full{
+    width:100%; margin-top:14px; padding:11px; border-radius:10px; border:1px solid var(--hair);
+    background:var(--paper); font-size:12.5px; font-weight:500; color:var(--asphalt); cursor:pointer;
+  }
+
+  /* bottom nav */
+  .app-nav{
+    display:flex; border-top:1px solid var(--hair); flex-shrink:0; background:var(--paper);
+    position:relative; z-index:15;
+  }
+  .app-nav button{
+    flex:1; border:none; background:none; padding:10px 4px 12px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    color:var(--steel); font-size:10px; font-family:'IBM Plex Sans', sans-serif;
+  }
+  .app-nav button svg{width:19px; height:19px; stroke:var(--steel);}
+  .app-nav button.active{color:var(--asphalt);}
+  .app-nav button.active svg{stroke:var(--asphalt);}
+  .app-nav button.active .nav-dot{opacity:1;}
+  .nav-dot{width:4px;height:4px;border-radius:50%; background:var(--line); opacity:0; margin-top:-2px;}
+
+  /* bottom sheets / modals */
+  .sheet-backdrop{
+    position:absolute; inset:0; background:rgba(30,33,36,0.45); opacity:0; pointer-events:none;
+    transition:opacity .2s; z-index:30;
+  }
+  .sheet-backdrop.show{opacity:1; pointer-events:auto;}
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; background:var(--paper);
+    border-radius:20px 20px 0 0; padding:18px 20px 22px; transform:translateY(100%);
+    transition:transform .25s ease; z-index:31; max-height:88%; overflow-y:auto;
+  }
+  .sheet.show{transform:translateY(0);}
+  .sheet-handle{width:36px;height:4px;background:var(--hair); border-radius:4px; margin:0 auto 14px;}
+  .sheet h3{font-size:15.5px; font-weight:600; margin-bottom:14px;}
+  .field{margin-bottom:12px;}
+  .field label{font-size:11.5px; color:var(--steel); display:block; margin-bottom:5px;}
+  .field input, .field select{
+    width:100%; padding:10px 11px; border:1px solid var(--hair); border-radius:9px;
+    font-size:13px; font-family:'IBM Plex Sans', sans-serif; color:var(--asphalt); background:var(--paper);
+  }
+  .field input:focus, .field select:focus{outline:2px solid var(--line); border-color:var(--line);}
+  .field-row{display:flex; gap:10px;}
+  .field-row .field{flex:1;}
+  .field.readonly input{background:var(--concrete); color:var(--asphalt); font-weight:600;}
+  .toggle-row{display:flex; gap:8px; margin-bottom:12px;}
+  .toggle-row button{
+    flex:1; padding:9px; border-radius:9px; border:1px solid var(--hair); background:var(--paper);
+    font-size:12.5px; color:var(--steel); cursor:pointer;
+  }
+  .toggle-row button.on{border-color:var(--asphalt); background:var(--asphalt); color:#fff;}
+  .inline-error{font-size:11.5px; color:var(--red); margin-top:6px; display:none; align-items:center; gap:5px;}
+  .inline-error.show{display:flex;}
+  .sheet-actions{display:flex; gap:10px; margin-top:16px;}
+  .btn-ghost, .btn-primary{
+    flex:1; padding:12px; border-radius:10px; font-size:13px; font-weight:500; cursor:pointer; border:none;
+  }
+  .btn-ghost{background:var(--concrete); color:var(--asphalt);}
+  .btn-primary{background:var(--asphalt); color:#fff;}
+  .btn-primary:disabled{opacity:0.4; cursor:not-allowed;}
+  .attach-btn{
+    display:flex; align-items:center; gap:8px; border:1px dashed var(--hair); border-radius:9px;
+    padding:10px; font-size:12px; color:var(--steel); cursor:pointer;
+  }
+
+  /* toast */
+  .toast{
+    position:absolute; left:16px; right:16px; bottom:96px; background:var(--asphalt); color:#fff;
+    padding:11px 14px; border-radius:10px; font-size:12.5px; opacity:0; transform:translateY(10px);
+    transition:all .25s; pointer-events:none; z-index:40; display:flex; align-items:center; gap:8px;
+  }
+  .toast.show{opacity:1; transform:translateY(0);}
+  .toast svg{width:15px;height:15px; stroke:var(--line); flex-shrink:0;}
+
+  .empty-note{font-size:12px; color:var(--steel); border:1px dashed var(--hair); border-radius:10px; padding:14px; line-height:1.5;}
+
+  footer.note{
+    max-width:1180px; margin:0 auto; padding:0 24px 60px; color:var(--steel); font-size:12.5px; line-height:1.6;
+  }
+  footer.note h3{font-size:14px; color:var(--asphalt); margin-bottom:8px; font-weight:600;}
+  footer.note ul{margin:6px 0 18px; padding-left:18px;}
+  footer.note code{background:var(--paper); border:1px solid var(--hair); padding:1px 5px; border-radius:4px; font-size:11.5px;}
+</style>
+</head>
+<body>
+
+<!-- icon defs -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="ic-truck" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h13v13H1z"/><path d="M14 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></symbol>
+<symbol id="ic-home" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+<symbol id="ic-cash" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="ic-route" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 003-3 3 3 0 00-3-3H9a3 3 0 01-3-3 3 3 0 013-3h7"/></symbol>
+<symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></symbol>
+<symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/></symbol>
+</defs>
+</svg>
+
+<div class="page-head">
+  <div class="kicker">Protótipo funcional — clicável</div>
+  <h1>Trans-Logi</h1>
+  <p>Gestão financeira e controle de frota para empresas de logística. Use os controles de papel abaixo para trocar de perfil (RBAC) e veja o menu, os dashboards e as telas se ajustarem em tempo real, direto no navegador.</p>
+</div>
+
+<div class="role-bar">
+  <span class="label">Simular perfil de acesso:</span>
+  <div class="role-chip active" data-role="admin" onclick="setRole('admin', this)">Administrador</div>
+  <div class="role-chip" data-role="frota" onclick="setRole('frota', this)">Gestor de Frota</div>
+  <div class="role-chip" data-role="financeiro" onclick="setRole('financeiro', this)">Financeiro</div>
+  <div class="role-chip" data-role="operador" onclick="setRole('operador', this)">Motorista/Operador</div>
+</div>
+
+<div class="frames">
+
+  <!-- ===================== FRAME 1 — LOGIN ===================== -->
+  <div class="frame-block">
+    <div class="frame-label"><span class="dot"></span> Tela 1 — Autenticação</div>
+    <div class="device">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="login-strip"></div>
+        <div class="login-screen">
+          <div class="login-top">
+            <div class="login-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-truck"/></svg></div>
+            <h1>Entre na sua operação.</h1>
+            <p>Fluxo de caixa, frota e viagens em um único lugar — atualizados em tempo real.</p>
+          </div>
+          <div class="login-bottom">
+            <div id="loginError" class="login-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;flex-shrink:0;"><use href="#ic-alert"/></svg>
+              <span>Não foi possível conectar à sua conta Google. Verifique sua internet e tente novamente.</span>
+            </div>
+            <button class="btn-google" onclick="simulateLogin()">
+              <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 01-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 009 18z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 013.68 9c0-.59.1-1.16.27-1.7V4.97H.9A9 9 0 000 9c0 1.45.35 2.83.9 4.03z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.9 11.42 0 9 0A9 9 0 00.9 4.97l3.05 2.33C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+              Entrar com o Google
+            </button>
+            <div class="login-fineprint">Ao continuar, você concorda com nossos Termos de Uso e Política de Privacidade.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FRAME 2 — APP ===================== -->
+  <div class="frame-block">
+    <div class="frame-label"><span class="dot"></span> Tela 2 — App (Home · Financeiro · Frota · Viagens · Equipe)</div>
+    <div class="device">
+      <div class="notch"></div>
+      <div class="screen">
+
+        <div class="app-topbar">
+          <div class="title-group">
+            <h2 id="panelTitle">Início</h2>
+            <div class="sub" id="panelSub">Visão geral do negócio</div>
+          </div>
+          <div class="role-badge" id="roleBadge">Administrador</div>
+        </div>
+
+        <div class="screen-scroll">
+
+          <!-- HOME -->
+          <div class="panel active" id="panel-home">
+
+            <div class="chip-row" data-vis="fin">
+              <div class="chip active" onclick="setPeriod('mes', this)">Este mês</div>
+              <div class="chip" onclick="setPeriod('ano', this)">Este ano</div>
+              <div class="chip" onclick="setPeriod('custom', this)">Personalizado</div>
+            </div>
+
+            <div data-vis="fin">
+              <div class="kpi-hero">
+                <div class="label">Saldo atual em caixa</div>
+                <div class="value">R$ 84.320,50</div>
+                <div class="forecast">Previsão para o fim do mês: R$ 96.180,00</div>
+              </div>
+              <div class="kpi-secondary">
+                <div class="kpi-card"><div class="label">A receber (mês)</div><div class="value pos">R$ 32.100</div></div>
+                <div class="kpi-card"><div class="label">A pagar (mês)</div><div class="value neg">R$ 18.940</div></div>
+              </div>
+            </div>
+
+            <div class="kpi-secondary" data-vis="frota" style="margin-bottom:18px;">
+              <div class="kpi-card"><div class="label">Veículos em viagem</div><div class="value">7</div></div>
+              <div class="kpi-card"><div class="label">Custo médio / KM</div><div class="value">R$ 1,84</div></div>
+            </div>
+
+            <div data-vis="fin">
+              <div class="section-title">Entradas × saídas</div>
+              <div class="chart-box"><canvas id="chartBar" height="150"></canvas></div>
+
+              <div class="section-title">Despesas por categoria</div>
+              <div class="chart-box"><canvas id="chartDonut" height="150"></canvas></div>
+            </div>
+
+            <div data-vis="frota">
+              <div class="section-title">Ranking de eficiência</div>
+              <div class="rank-toggle">
+                <button class="active" onclick="setRank('rotas', this)">Rotas</button>
+                <button onclick="setRank('veiculos', this)">Veículos</button>
+              </div>
+              <div class="rank-list active" id="rank-rotas">
+                <div class="rank-item"><div class="pos">1</div><div class="meta"><div class="t">Belo Horizonte → São Paulo</div><div class="s">Mais lucrativa · 12 viagens</div></div><div class="num" style="color:var(--green)">+R$ 9.240</div></div>
+                <div class="rank-item"><div class="pos">2</div><div class="meta"><div class="t">Uberlândia → Rio de Janeiro</div><div class="s">8 viagens</div></div><div class="num" style="color:var(--green)">+R$ 6.310</div></div>
+                <div class="rank-item"><div class="pos">3</div><div class="meta"><div class="t">Contagem → Salvador</div><div class="s">Maior custo de operação</div></div><div class="num" style="color:var(--red)">-R$ 1.120</div></div>
+              </div>
+              <div class="rank-list" id="rank-veiculos">
+                <div class="rank-item"><div class="pos">1</div><div class="meta"><div class="t">Volvo FH 540 · ABC1D23</div><div class="s">Maior custo por KM</div></div><div class="num" style="color:var(--red)">R$ 2,41/km</div></div>
+                <div class="rank-item"><div class="pos">2</div><div class="meta"><div class="t">Scania R450 · MER4K99</div><div class="s"></div></div><div class="num" style="color:var(--red)">R$ 2,05/km</div></div>
+                <div class="rank-item"><div class="pos">3</div><div class="meta"><div class="t">Iveco Tector · QWE2B34</div><div class="s"></div></div><div class="num" style="color:var(--green)">R$ 1,32/km</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FINANCEIRO -->
+          <div class="panel" id="panel-financeiro" style="position:relative;">
+            <div class="chip-row">
+              <div class="chip active">Todas</div>
+              <div class="chip">Pendentes</div>
+              <div class="chip">Pagas/Recebidas</div>
+            </div>
+
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-cash"/></svg></div>
+              <div class="list-meta"><div class="t">Frete BH → SP</div><div class="s">Frete · Pix</div><span class="status-tag pago">Recebido</span></div>
+              <div class="list-value"><div class="amt pos">+R$ 4.200,00</div></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-truck"/></svg></div>
+              <div class="list-meta"><div class="t">Diesel — posto Ipiranga</div><div class="s">Combustível · Cartão corporativo</div><span class="status-tag pago">Pago</span></div>
+              <div class="list-value"><div class="amt neg">-R$ 980,00</div></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-cash"/></svg></div>
+              <div class="list-meta"><div class="t">Parcela 3/24 — Financ. Volvo</div><div class="s">Financiamento · Boleto</div><span class="status-tag pendente">Pendente · vence 20/09</span></div>
+              <div class="list-value"><div class="amt neg">-R$ 3.150,00</div></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-route"/></svg></div>
+              <div class="list-meta"><div class="t">Pedágio Rodovia Fernão Dias</div><div class="s">Pedágio · Cartão corporativo</div><span class="status-tag pago">Pago</span></div>
+              <div class="list-value"><div class="amt neg">-R$ 214,50</div></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-cash"/></svg></div>
+              <div class="list-meta"><div class="t">Manutenção — troca de óleo</div><div class="s">Manutenção · Transferência TED</div><span class="status-tag pendente">Pendente</span></div>
+              <div class="list-value"><div class="amt neg">-R$ 620,00</div></div>
+            </div>
+
+            <button class="btn-secondary-full" onclick="openSheet('sheet-financiamento')">Cadastrar financiamento / dívida</button>
+            <button class="btn-secondary-full" onclick="showToast('Relatório do mês exportado em CSV — pronto para compartilhar.')">Exportar relatório do mês</button>
+
+            <div class="fab" onclick="openSheet('sheet-nova-mov')"><svg><use href="#ic-plus"/></svg></div>
+          </div>
+
+          <!-- FROTA -->
+          <div class="panel" id="panel-frota">
+            <div class="chip-row">
+              <div class="chip active">Todos</div>
+              <div class="chip">Disponíveis</div>
+              <div class="chip">Em viagem</div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-truck"/></svg></div>
+              <div class="list-meta"><div class="t">Volvo FH 540 — ABC1D23</div><div class="s">28 t · 214.302 km rodados</div><span class="status-tag manutencao">Em manutenção</span></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-truck"/></svg></div>
+              <div class="list-meta"><div class="t">Scania R450 — MER4K99</div><div class="s">26 t · 189.410 km rodados</div><span class="status-tag andamento">Em viagem</span></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-truck"/></svg></div>
+              <div class="list-meta"><div class="t">Iveco Tector — QWE2B34</div><div class="s">14 t · 97.120 km rodados</div><span class="status-tag concluida">Disponível</span></div>
+            </div>
+            <button class="btn-secondary-full" onclick="openSheet('sheet-novo-veiculo')">Cadastrar veículo</button>
+          </div>
+
+          <!-- VIAGENS -->
+          <div class="panel" id="panel-viagens">
+            <div class="chip-row">
+              <div class="chip active">Todas</div>
+              <div class="chip">Em andamento</div>
+              <div class="chip">Concluídas</div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-route"/></svg></div>
+              <div class="list-meta"><div class="t">Belo Horizonte → São Paulo</div><div class="s">Scania R450 · Hodômetro inicial 189.410 km</div><span class="status-tag andamento">Em andamento</span></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-route"/></svg></div>
+              <div class="list-meta"><div class="t">Uberlândia → Rio de Janeiro</div><div class="s">Iveco Tector · 620 km rodados</div><span class="status-tag concluida">Concluída</span></div>
+            </div>
+            <button class="btn-secondary-full" onclick="openSheet('sheet-abrir-viagem')">Abrir nova viagem</button>
+            <button class="btn-secondary-full" onclick="openSheet('sheet-fechar-viagem')">Fechar viagem em andamento</button>
+          </div>
+
+          <!-- EQUIPE / RBAC -->
+          <div class="panel" id="panel-equipe">
+            <div class="empty-note" style="margin-bottom:14px;">Visível apenas para administradores. Novos logins via Google entram aqui como "Aguardando aprovação".</div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-shield"/></svg></div>
+              <div class="list-meta"><div class="t">Lightning McQueen</div><div class="s">lightning.mcqueen@gmail.com</div><span class="status-tag aguardando">Aguardando aprovação</span></div>
+              <div class="list-value"><select style="font-size:11px; border:1px solid var(--hair); border-radius:7px; padding:4px;"><option>Definir perfil</option><option>Administrador</option><option>Gestor de Frota</option><option>Financeiro</option><option>Operador</option></select></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-users"/></svg></div>
+              <div class="list-meta"><div class="t">Paulinho Bacana</div><div class="s">Financeiro</div><span class="status-tag pago">Ativo</span></div>
+            </div>
+            <div class="list-row">
+              <div class="list-icon"><svg><use href="#ic-users"/></svg></div>
+              <div class="list-meta"><div class="t">Claudião</div><div class="s">Motorista/Operador</div><span class="status-tag pago">Ativo</span></div>
+            </div>
+          </div>
+
+          <!-- ===== SHEETS (modais) ===== -->
+          <div class="sheet" id="sheet-nova-mov">
+            <div class="sheet-handle"></div>
+            <h3>Nova movimentação</h3>
+            <div class="field"><label>Valor (R$)</label><input type="number" id="movValor" placeholder="0,00"></div>
+            <div class="inline-error" id="movValorErro"><svg style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke-width="2"><use href="#ic-alert"/></svg>O valor não pode ser negativo.</div>
+            <div class="field"><label>Descrição</label><input type="text" placeholder="Ex: Frete Contagem → Salvador"></div>
+            <div class="field-row">
+              <div class="field"><label>Categoria</label><select><option>Frete</option><option>Combustível</option><option>Pedágio</option><option>Manutenção</option><option>Salário</option></select></div>
+              <div class="field"><label>Forma de pagamento</label><select><option>Pix</option><option>Boleto</option><option>Transferência TED</option><option>Cartão corporativo</option></select></div>
+            </div>
+            <div class="field"><label>Status</label>
+              <div class="toggle-row">
+                <button class="on" id="movStatusPendente" onclick="setMovStatus('pendente')">Pendente</button>
+                <button id="movStatusPago" onclick="setMovStatus('pago')">Pago/Recebido</button>
+              </div>
+            </div>
+            <div class="field" id="movDataPag" style="display:none;"><label>Data de pagamento/recebimento</label><input type="date"></div>
+            <div class="field"><label>Data de vencimento (opcional)</label><input type="date"></div>
+            <div class="field"><label>Vincular à viagem (opcional)</label><select><option>Nenhuma</option><option>Belo Horizonte → São Paulo</option><option>Uberlândia → Rio de Janeiro</option></select></div>
+            <div class="attach-btn"><svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><use href="#ic-camera"/></svg> Anexar comprovante (câmera ou galeria)</div>
+            <div class="sheet-actions">
+              <button class="btn-ghost" onclick="closeSheet()">Cancelar</button>
+              <button class="btn-primary" onclick="saveMovimentacao()">Salvar</button>
+            </div>
+          </div>
+
+          <div class="sheet" id="sheet-financiamento">
+            <div class="sheet-handle"></div>
+            <h3>Novo financiamento / dívida</h3>
+            <div class="field"><label>Descrição</label><input type="text" placeholder="Ex: Financiamento caminhão Volvo"></div>
+            <div class="field-row">
+              <div class="field"><label>Qtd. de parcelas</label><input type="number" id="finQtd" value="24" oninput="calcFinanciamento()"></div>
+              <div class="field"><label>Valor da parcela (R$)</label><input type="number" id="finValor" value="3150" oninput="calcFinanciamento()"></div>
+            </div>
+            <div class="field"><label>Vencimento da 1ª parcela</label><input type="date"></div>
+            <div class="field readonly"><label>Soma total (calculado)</label><input type="text" id="finTotal" value="R$ 75.600,00" readonly></div>
+            <div class="field"><label>Valor de quitação antecipada (opcional)</label><input type="number" placeholder="0,00"></div>
+            <div class="sheet-actions">
+              <button class="btn-ghost" onclick="closeSheet()">Cancelar</button>
+              <button class="btn-primary" onclick="closeSheet(); showToast('24 parcelas geradas no fluxo de caixa, com status Pendente.')">Gerar parcelas</button>
+            </div>
+          </div>
+
+          <div class="sheet" id="sheet-novo-veiculo">
+            <div class="sheet-handle"></div>
+            <h3>Cadastrar veículo</h3>
+            <div class="field"><label>Placa</label><input type="text" id="placaInput" placeholder="ABC1D23" maxlength="7" oninput="this.value=this.value.toUpperCase()"></div>
+            <div class="inline-error" id="placaErro"><svg style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke-width="2"><use href="#ic-alert"/></svg>Já existe um veículo com esta placa.</div>
+            <div class="field-row">
+              <div class="field"><label>Marca</label><input type="text" placeholder="Volvo"></div>
+              <div class="field"><label>Modelo</label><input type="text" placeholder="FH 540"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Ano</label><input type="number" placeholder="2022"></div>
+              <div class="field"><label>Capacidade (t)</label><input type="number" placeholder="28"></div>
+            </div>
+            <div class="sheet-actions">
+              <button class="btn-ghost" onclick="closeSheet()">Cancelar</button>
+              <button class="btn-primary" onclick="salvarVeiculo()">Salvar</button>
+            </div>
+          </div>
+
+          <div class="sheet" id="sheet-abrir-viagem">
+            <div class="sheet-handle"></div>
+            <h3>Abrir viagem</h3>
+            <div class="field"><label>Veículo</label><select><option>Scania R450 — MER4K99</option><option>Iveco Tector — QWE2B34</option></select></div>
+            <div class="field"><label>Rota</label><select><option>Belo Horizonte → São Paulo (586 km)</option><option>Contagem → Salvador (1.372 km)</option></select></div>
+            <div class="field"><label>Motorista</label><select><option>João Pereira</option></select></div>
+            <div class="field"><label>Hodômetro inicial (km)</label><input type="number" placeholder="189410"></div>
+            <div class="sheet-actions">
+              <button class="btn-ghost" onclick="closeSheet()">Cancelar</button>
+              <button class="btn-primary" onclick="closeSheet(); showToast('Viagem aberta. Se ficar offline, os dados sincronizam automaticamente depois.')">Abrir viagem</button>
+            </div>
+          </div>
+
+          <div class="sheet" id="sheet-fechar-viagem">
+            <div class="sheet-handle"></div>
+            <h3>Fechar viagem</h3>
+            <div class="field"><label>Viagem</label><select><option>Belo Horizonte → São Paulo</option></select></div>
+            <div class="field readonly"><label>Hodômetro inicial</label><input type="text" value="189.410 km" readonly></div>
+            <div class="field"><label>Hodômetro final (km)</label><input type="number" id="hodFinal" placeholder="189996" oninput="validarHodometro()"></div>
+            <div class="inline-error" id="hodErro"><svg style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke-width="2"><use href="#ic-alert"/></svg>O hodômetro final deve ser maior que o inicial (189.410 km).</div>
+            <div class="field" id="hodResultado" style="display:none;"><label>Quilometragem rodada (calculado)</label><input type="text" readonly></div>
+            <div class="sheet-actions">
+              <button class="btn-ghost" onclick="closeSheet()">Cancelar</button>
+              <button class="btn-primary" id="btnConcluirViagem" onclick="concluirViagem()" disabled>Concluir viagem</button>
+            </div>
+          </div>
+
+          <div class="sheet-backdrop" id="backdrop" onclick="closeSheet()"></div>
+          <div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><use href="#ic-check"/></svg><span id="toastMsg"></span></div>
+        </div>
+
+        <div class="app-nav">
+          <button class="active" data-tab="home" data-roles="admin,frota,financeiro" onclick="showTab('home', this)">
+            <svg><use href="#ic-home"/></svg>Início<div class="nav-dot"></div>
+          </button>
+          <button data-tab="financeiro" data-roles="admin,financeiro" onclick="showTab('financeiro', this)">
+            <svg><use href="#ic-cash"/></svg>Financeiro<div class="nav-dot"></div>
+          </button>
+          <button data-tab="frota" data-roles="admin,frota" onclick="showTab('frota', this)">
+            <svg><use href="#ic-truck"/></svg>Frota<div class="nav-dot"></div>
+          </button>
+          <button data-tab="viagens" data-roles="admin,frota,operador" onclick="showTab('viagens', this)">
+            <svg><use href="#ic-route"/></svg>Viagens<div class="nav-dot"></div>
+          </button>
+          <button data-tab="equipe" data-roles="admin" onclick="showTab('equipe', this)">
+            <svg><use href="#ic-users"/></svg>Equipe<div class="nav-dot"></div>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="note">
+  <h3>Como rodar</h3>
+  <p>É um único arquivo estático — sem servidor, sem instalação.</p>
+  <ul>
+    <li>Baixe <code>translogi-prototipo.html</code> e abra com dois cliques no navegador, <strong>ou</strong></li>
+    <li>Rode <code>python3 -m http.server</code> na pasta e acesse <code>localhost:8000</code> se preferir servir por HTTP.</li>
+</footer>
+
+<script>
+  // ---------- estado ----------
+  let currentRole = 'admin';
+  let currentTab = 'home';
+
+  function setRole(role, el){
+    currentRole = role;
+    document.querySelectorAll('.role-chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+
+    const labels = {admin:'Administrador', frota:'Gestor de Frota', financeiro:'Financeiro', operador:'Motorista/Operador'};
+    document.getElementById('roleBadge').textContent = labels[role];
+
+    // nav visibility
+    let firstVisible = null;
+    document.querySelectorAll('.app-nav button').forEach(btn=>{
+      const roles = btn.dataset.roles.split(',');
+      const allowed = roles.includes(role);
+      btn.style.display = allowed ? 'flex' : 'none';
+      if(allowed && !firstVisible) firstVisible = btn.dataset.tab;
+    });
+
+    // se a aba atual não é permitida nesse perfil, muda para a primeira permitida
+    const activeBtn = document.querySelector('.app-nav button[data-tab="'+currentTab+'"]');
+    const stillAllowed = activeBtn && activeBtn.style.display !== 'none';
+    if(!stillAllowed){
+      const target = role === 'operador' ? 'viagens' : firstVisible;
+      const targetBtn = document.querySelector('.app-nav button[data-tab="'+target+'"]');
+      showTab(target, targetBtn);
+    }
+
+    // dentro da Home, mostra/esconde blocos por perfil
+    document.querySelectorAll('[data-vis]').forEach(el=>{
+      const vis = el.dataset.vis;
+      const show = (vis === 'fin' && (role==='admin'||role==='financeiro')) ||
+                   (vis === 'frota' && (role==='admin'||role==='frota'));
+      el.style.display = show ? '' : 'none';
+    });
+  }
+
+  function showTab(tab, el){
+    currentTab = tab;
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+tab).classList.add('active');
+    document.querySelectorAll('.app-nav button').forEach(b=>b.classList.remove('active'));
+    if(el) el.classList.add('active');
+
+    const titles = {
+      home:['Início','Visão geral do negócio'],
+      financeiro:['Financeiro','Fluxo de caixa e movimentações'],
+      frota:['Frota','Veículos e manutenção'],
+      viagens:['Viagens','Hodômetro e apontamentos'],
+      equipe:['Equipe','Perfis e aprovações (RBAC)']
+    };
+    document.getElementById('panelTitle').textContent = titles[tab][0];
+    document.getElementById('panelSub').textContent = titles[tab][1];
+  }
+
+  function setPeriod(p, el){
+    document.querySelectorAll('.chip-row .chip').forEach(c=>{ if(c.parentElement===el.parentElement) c.classList.remove('active'); });
+    el.classList.add('active');
+    const data = {
+      mes:  {labels:['Sem 1','Sem 2','Sem 3','Sem 4'], entradas:[8200,9100,7600,10400], saidas:[5100,6200,4800,5900]},
+      ano:  {labels:['Mar','Abr','Mai','Jun','Jul','Ago'], entradas:[28000,31000,26500,33200,30100,35400], saidas:[19000,21000,17800,20500,19900,22100]},
+      custom:{labels:['01/09','04/09','07/09','10/09'], entradas:[3100,4200,2900,5100], saidas:[1800,2400,1600,2900]}
+    }[p];
+    barChart.data.labels = data.labels;
+    barChart.data.datasets[0].data = data.entradas;
+    barChart.data.datasets[1].data = data.saidas;
+    barChart.update();
+  }
+
+  function setRank(kind, el){
+    document.querySelectorAll('.rank-toggle button').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.rank-list').forEach(l=>l.classList.remove('active'));
+    document.getElementById('rank-'+kind).classList.add('active');
+  }
+
+  // ---------- sheets ----------
+  function openSheet(id){
+    document.getElementById('backdrop').classList.add('show');
+    document.getElementById(id).classList.add('show');
+  }
+  function closeSheet(){
+    document.getElementById('backdrop').classList.remove('show');
+    document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show'));
+  }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 3200);
+  }
+
+  function simulateLogin(){
+    document.getElementById('loginError').classList.toggle('show');
+  }
+
+  // nova movimentação
+  function setMovStatus(status){
+    document.getElementById('movStatusPendente').classList.toggle('on', status==='pendente');
+    document.getElementById('movStatusPago').classList.toggle('on', status==='pago');
+    document.getElementById('movDataPag').style.display = status==='pago' ? 'block' : 'none';
+  }
+  function saveMovimentacao(){
+    const v = parseFloat(document.getElementById('movValor').value);
+    const err = document.getElementById('movValorErro');
+    if(isNaN(v) || v < 0){ err.classList.add('show'); return; }
+    err.classList.remove('show');
+    closeSheet();
+    showToast('Movimentação salva no fluxo de caixa.');
+  }
+
+  // financiamento
+  function calcFinanciamento(){
+    const q = parseFloat(document.getElementById('finQtd').value) || 0;
+    const v = parseFloat(document.getElementById('finValor').value) || 0;
+    const total = q*v;
+    document.getElementById('finTotal').value = 'R$ ' + total.toLocaleString('pt-BR', {minimumFractionDigits:2});
+  }
+
+  // veículo
+  const placasExistentes = ['ABC1D23','MER4K99','QWE2B34'];
+  function salvarVeiculo(){
+    const placa = document.getElementById('placaInput').value.trim().toUpperCase();
+    const err = document.getElementById('placaErro');
+    if(placasExistentes.includes(placa)){ err.classList.add('show'); return; }
+    err.classList.remove('show');
+    closeSheet();
+    showToast('Veículo cadastrado na frota.');
+  }
+
+  // viagem — validação crítica de hodômetro (US08)
+  const hodInicial = 189410;
+  function validarHodometro(){
+    const final = parseFloat(document.getElementById('hodFinal').value);
+    const err = document.getElementById('hodErro');
+    const resultado = document.getElementById('hodResultado');
+    const btn = document.getElementById('btnConcluirViagem');
+    if(isNaN(final) || final <= hodInicial){
+      err.classList.add('show');
+      resultado.style.display = 'none';
+      btn.disabled = true;
+      return;
+    }
+    err.classList.remove('show');
+    resultado.style.display = 'block';
+    resultado.querySelector('input').value = (final - hodInicial).toLocaleString('pt-BR') + ' km';
+    btn.disabled = false;
+  }
+  function concluirViagem(){
+    closeSheet();
+    showToast('Viagem concluída. Custo por KM recalculado no relatório de rotas.');
+  }
+
+  // ---------- charts ----------
+  const barCtx = document.getElementById('chartBar').getContext('2d');
+  const barChart = new Chart(barCtx, {
+    type:'bar',
+    data:{
+      labels:['Abr','Mai','Jun','Jul','Ago','Set'],
+      datasets:[
+        {label:'Entradas', data:[28000,31000,26500,33200,30100,35400], backgroundColor:'#2E7D5B', borderRadius:4, maxBarThickness:14},
+        {label:'Saídas', data:[19000,21000,17800,20500,19900,22100], backgroundColor:'#B23A2E', borderRadius:4, maxBarThickness:14}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom', labels:{boxWidth:8, font:{size:10, family:'IBM Plex Sans'}}}},
+      scales:{
+        x:{grid:{display:false}, ticks:{font:{size:10, family:'IBM Plex Sans'}}},
+        y:{grid:{color:'#E2E1D9'}, ticks:{font:{size:9, family:'IBM Plex Sans'}}}
+      }
+    }
+  });
+
+  const donutCtx = document.getElementById('chartDonut').getContext('2d');
+  new Chart(donutCtx, {
+    type:'doughnut',
+    data:{
+      labels:['Combustível','Salários','Manutenção','Pedágios','Outros'],
+      datasets:[{data:[40,30,15,8,7], backgroundColor:['#1E2124','#F2B705','#B23A2E','#5B6470','#C9C7BB'], borderWidth:2, borderColor:'#fff'}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'62%',
+      plugins:{legend:{position:'bottom', labels:{boxWidth:8, font:{size:10, family:'IBM Plex Sans'}}}}
+    }
+  });
+</script>
+</body>
+</html>
