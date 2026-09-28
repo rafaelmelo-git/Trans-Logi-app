@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Telas.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:Telas"
+    xmlns:paginas="clr-namespace:Telas.Paginas"
+    Title="Trans-Logi">
+
+    <!-- Barra de navegação inferior com todas as telas do protótipo -->
+    <TabBar>
+        <Tab Title="Início" Route="HomePage">
+            <ShellContent Title="Início" ContentTemplate="{DataTemplate paginas:HomePage}" />
+        </Tab>
+        <Tab Title="Financeiro" Route="FinanceiroPage">
+            <ShellContent Title="Financeiro" ContentTemplate="{DataTemplate paginas:FinanceiroPage}" />
+        </Tab>
+        <Tab Title="Frota" Route="FrotaPage">
+            <ShellContent Title="Frota" ContentTemplate="{DataTemplate paginas:FrotaPage}" />
+        </Tab>
+        <Tab Title="Viagens" Route="ViagensPage">
+            <ShellContent Title="Viagens" ContentTemplate="{DataTemplate paginas:ViagensPage}" />
+        </Tab>
+        <Tab Title="Equipe" Route="EquipePage">
+            <ShellContent Title="Equipe" ContentTemplate="{DataTemplate paginas:EquipePage}" />
+        </Tab>
+    </TabBar>
+
+</Shell>

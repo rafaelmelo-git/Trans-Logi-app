@@ -20,6 +20,13 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
+.vs/
+
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
 
 # Logs
 *.log
