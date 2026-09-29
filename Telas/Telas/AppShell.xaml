@@ -5,25 +5,26 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:Telas"
     xmlns:paginas="clr-namespace:Telas.Paginas"
-    Title="Trans-Logi">
+    Title="Trans-Logi"
+    Shell.NavBarIsVisible="False"
+    Shell.BackgroundColor="{StaticResource Paper}"
+    Shell.TabBarBackgroundColor="{StaticResource Paper}"
+    Shell.TabBarTitleColor="{StaticResource Asphalt}"
+    Shell.TabBarForegroundColor="{StaticResource Asphalt}"
+    Shell.TabBarUnselectedColor="{StaticResource Steel}">
 
     <!-- Barra de navegação inferior com todas as telas do protótipo -->
     <TabBar>
-        <Tab Title="Início" Route="HomePage">
-            <ShellContent Title="Início" ContentTemplate="{DataTemplate paginas:HomePage}" />
-        </Tab>
-        <Tab Title="Financeiro" Route="FinanceiroPage">
-            <ShellContent Title="Financeiro" ContentTemplate="{DataTemplate paginas:FinanceiroPage}" />
-        </Tab>
-        <Tab Title="Frota" Route="FrotaPage">
-            <ShellContent Title="Frota" ContentTemplate="{DataTemplate paginas:FrotaPage}" />
-        </Tab>
-        <Tab Title="Viagens" Route="ViagensPage">
-            <ShellContent Title="Viagens" ContentTemplate="{DataTemplate paginas:ViagensPage}" />
-        </Tab>
-        <Tab Title="Equipe" Route="EquipePage">
-            <ShellContent Title="Equipe" ContentTemplate="{DataTemplate paginas:EquipePage}" />
-        </Tab>
+        <ShellContent Title="Início" Icon="ic_home.svg" Route="HomePage"
+                      ContentTemplate="{DataTemplate paginas:HomePage}" />
+        <ShellContent Title="Financeiro" Icon="ic_cash.svg" Route="FinanceiroPage"
+                      ContentTemplate="{DataTemplate paginas:FinanceiroPage}" />
+        <ShellContent Title="Frota" Icon="ic_truck.svg" Route="FrotaPage"
+                      ContentTemplate="{DataTemplate paginas:FrotaPage}" />
+        <ShellContent Title="Viagens" Icon="ic_route.svg" Route="ViagensPage"
+                      ContentTemplate="{DataTemplate paginas:ViagensPage}" />
+        <ShellContent Title="Equipe" Icon="ic_users.svg" Route="EquipePage"
+                      ContentTemplate="{DataTemplate paginas:EquipePage}" />
     </TabBar>
 
 </Shell>
