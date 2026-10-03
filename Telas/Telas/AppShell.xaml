@@ -6,24 +6,26 @@
     xmlns:local="clr-namespace:Telas"
     xmlns:paginas="clr-namespace:Telas.Paginas"
     Title="Trans-Logi"
+    FlyoutBehavior="Disabled"
     Shell.NavBarIsVisible="False"
-    Shell.BackgroundColor="{StaticResource Paper}"
-    Shell.TabBarBackgroundColor="{StaticResource Paper}"
-    Shell.TabBarTitleColor="{StaticResource Asphalt}"
-    Shell.TabBarForegroundColor="{StaticResource Asphalt}"
-    Shell.TabBarUnselectedColor="{StaticResource Steel}">
+    Shell.TabBarIsVisible="False"
+    Shell.BackgroundColor="White">
 
-    <!-- Barra de navegação inferior com todas as telas do protótipo -->
+    <!-- Primeira tela do app: login -->
+    <ShellContent Title="Login" Route="LoginPage"
+                  ContentTemplate="{DataTemplate paginas:LoginPage}" />
+
+    <!-- Telas internas. A barra de abas nativa fica oculta: usamos o controle BottomNavBar dentro de cada página -->
     <TabBar>
-        <ShellContent Title="Início" Icon="ic_home.svg" Route="HomePage"
+        <ShellContent Title="Início" Route="HomePage"
                       ContentTemplate="{DataTemplate paginas:HomePage}" />
-        <ShellContent Title="Financeiro" Icon="ic_cash.svg" Route="FinanceiroPage"
+        <ShellContent Title="Financeiro" Route="FinanceiroPage"
                       ContentTemplate="{DataTemplate paginas:FinanceiroPage}" />
-        <ShellContent Title="Frota" Icon="ic_truck.svg" Route="FrotaPage"
+        <ShellContent Title="Frota" Route="FrotaPage"
                       ContentTemplate="{DataTemplate paginas:FrotaPage}" />
-        <ShellContent Title="Viagens" Icon="ic_route.svg" Route="ViagensPage"
+        <ShellContent Title="Viagens" Route="ViagensPage"
                       ContentTemplate="{DataTemplate paginas:ViagensPage}" />
-        <ShellContent Title="Equipe" Icon="ic_users.svg" Route="EquipePage"
+        <ShellContent Title="Equipe" Route="EquipePage"
                       ContentTemplate="{DataTemplate paginas:EquipePage}" />
     </TabBar>
 
