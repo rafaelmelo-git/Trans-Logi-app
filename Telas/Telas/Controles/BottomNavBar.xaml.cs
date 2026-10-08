@@ -1,10 +1,11 @@
+using Telas.Servicos;
 using IconPath = Microsoft.Maui.Controls.Shapes.Path;
 
 namespace Telas.Controles;
 
 public partial class BottomNavBar : ContentView
 {
-    // Uso nas páginas: <ctrl:BottomNavBar Grid.Row="1" Active="Home" />
+    // Uso: <ctrl:BottomNavBar Grid.Row="2" Active="Home" />
     // Valores de Active: Home, Financeiro, Frota, Viagens, Equipe
     public static readonly BindableProperty ActiveProperty =
         BindableProperty.Create(
@@ -23,7 +24,22 @@ public partial class BottomNavBar : ContentView
     public BottomNavBar()
     {
         InitializeComponent();
+        AplicarPerfil();
         Refresh();
+    }
+
+    // Mostra só as abas que o perfil logado pode acessar (RBAC do protótipo).
+    private void AplicarPerfil()
+    {
+        string[] chaves = { "Home", "Financeiro", "Frota", "Viagens", "Equipe" };
+        View[] abas = { HomeTab, FinanceiroTab, FrotaTab, ViagensTab, EquipeTab };
+
+        for (int i = 0; i < chaves.Length; i++)
+        {
+            bool visivel = Sessao.PodeAcessar(chaves[i]);
+            abas[i].IsVisible = visivel;
+            TabsGrid.ColumnDefinitions[i].Width = visivel ? GridLength.Star : new GridLength(0);
+        }
     }
 
     private void Refresh()

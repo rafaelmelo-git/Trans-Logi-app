@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Telas.Controles.ToastView"
+             IsVisible="False"
+             InputTransparent="True">
+
+    <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#1E2124" Padding="14,11" Margin="16,0,16,16">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Path Data="M 20 6 L 9 17 l -5 -5" Aspect="None" Stroke="#F2B705" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.65" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Label x:Name="Mensagem" Grid.Column="1" FontSize="12.5" TextColor="White" VerticalOptions="Center" />
+        </Grid>
+    </Border>
+</ContentView>

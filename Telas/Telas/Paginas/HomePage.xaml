@@ -3,361 +3,237 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ctrl="clr-namespace:Telas.Controles"
              x:Class="Telas.Paginas.HomePage"
-             Title="Trans-Logi"
-             BackgroundColor="White">
+             Title="Início"
+             BackgroundColor="White"
+             Shell.NavBarIsVisible="False">
 
-    <ContentPage.Resources>
-        <Color x:Key="Asphalt">#1E2124</Color>
-        <Color x:Key="Concrete">#EAEAE4</Color>
-        <Color x:Key="Paper">#FFFFFF</Color>
-        <Color x:Key="Line">#F2B705</Color>
-        <Color x:Key="Green">#2E7D5B</Color>
-        <Color x:Key="Red">#B23A2E</Color>
-        <Color x:Key="Steel">#5B6470</Color>
-        <Color x:Key="Hair">#E2E1D9</Color>
-        <SolidColorBrush x:Key="AsphaltBrush" Color="#1E2124" />
-        <SolidColorBrush x:Key="HairBrush" Color="#E2E1D9" />
-    </ContentPage.Resources>
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="12" Padding="16,16,16,28">
+    <Grid RowDefinitions="Auto,*,Auto">
 
-            <!-- CABEÇALHO: título + badge do perfil -->
-            <Grid ColumnDefinitions="*, Auto" VerticalOptions="Center" Margin="0,4,0,4">
-                <VerticalStackLayout Grid.Column="0" Spacing="2">
-                    <Label Text="Início"
-                           FontFamily="OswaldSemiBold"
-                           FontSize="24"
-                           TextColor="{StaticResource Asphalt}" />
-                    <Label Text="Visão geral do negócio"
-                           FontSize="12"
-                           TextColor="{StaticResource Steel}" />
-                </VerticalStackLayout>
+        <ctrl:PageHeader Grid.Row="0" Titulo="Início" Subtitulo="Visão geral do negócio" />
 
-                <Border Grid.Column="1"
-                        StrokeShape="RoundRectangle 20"
-                        StrokeThickness="0"
-                        BackgroundColor="{StaticResource Line}"
-                        Padding="10,4"
-                        VerticalOptions="Center">
-                    <Label Text="Administrador"
-                           FontSize="11"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource Asphalt}" />
-                </Border>
-            </Grid>
-
-            <BoxView HeightRequest="1" Color="{StaticResource Hair}" Margin="0,0,0,4" />
-
-            <!-- FILTROS DE PERÍODO -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="12" Padding="16,16,16,96">
+            <!-- Bloco financeiro (topo) -->
+            <VerticalStackLayout x:Name="BlocoFinTopo" Spacing="12">
             <HorizontalStackLayout Spacing="8" Margin="0,0,0,4">
-                <Border StrokeShape="RoundRectangle 16"
-                        StrokeThickness="1"
-                        Stroke="{StaticResource AsphaltBrush}"
-                        BackgroundColor="{StaticResource Asphalt}"
-                        Padding="14,6">
-                    <Label Text="Este mês" FontSize="12" FontAttributes="Bold" TextColor="White" />
+                <Border x:Name="ChipMes" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1E2124" BackgroundColor="#1E2124" Padding="12,6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer CommandParameter="mes" Tapped="OnPeriodoTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="ChipMesLabel" Text="Este mês" FontSize="12" FontAttributes="Bold" TextColor="White" />
                 </Border>
-                <Border StrokeShape="RoundRectangle 16"
-                        StrokeThickness="1"
-                        Stroke="{StaticResource HairBrush}"
-                        BackgroundColor="{StaticResource Paper}"
-                        Padding="14,6">
-                    <Label Text="Este ano" FontSize="12" TextColor="{StaticResource Steel}" />
+                <Border x:Name="ChipAno" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer CommandParameter="ano" Tapped="OnPeriodoTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="ChipAnoLabel" Text="Este ano" FontSize="12" FontAttributes="None" TextColor="#5B6470" />
                 </Border>
-                <Border StrokeShape="RoundRectangle 16"
-                        StrokeThickness="1"
-                        Stroke="{StaticResource HairBrush}"
-                        BackgroundColor="{StaticResource Paper}"
-                        Padding="14,6">
-                    <Label Text="Personalizado" FontSize="12" TextColor="{StaticResource Steel}" />
+                <Border x:Name="ChipCustom" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer CommandParameter="custom" Tapped="OnPeriodoTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="ChipCustomLabel" Text="Personalizado" FontSize="12" FontAttributes="None" TextColor="#5B6470" />
                 </Border>
             </HorizontalStackLayout>
 
-            <!-- KPI HERO: saldo atual (com círculo amarelo decorativo) -->
-            <Border StrokeShape="RoundRectangle 14"
-                    StrokeThickness="1"
-                    Stroke="{StaticResource HairBrush}"
-                    BackgroundColor="{StaticResource Paper}"
-                    Padding="0">
-                <Grid>
-                    <BoxView Color="{StaticResource Line}"
-                             Opacity="0.12"
-                             CornerRadius="50"
-                             WidthRequest="100"
-                             HeightRequest="100"
-                             HorizontalOptions="End"
-                             VerticalOptions="Start"
-                             TranslationX="30"
-                             TranslationY="-30" />
-                    <VerticalStackLayout Spacing="4" Padding="18,18,18,16">
-                        <Label Text="Saldo atual em caixa"
-                               FontSize="12"
-                               TextColor="{StaticResource Steel}" />
-                        <Label Text="R$ 84.320,50"
-                               FontFamily="PlexMedium"
-                               FontSize="34"
-                               TextColor="{StaticResource Asphalt}" />
-                        <Label Text="Previsão para o fim do mês: R$ 96.180,00"
-                               FontSize="12"
-                               TextColor="{StaticResource Green}"
-                               Margin="0,2,0,0" />
-                    </VerticalStackLayout>
-                </Grid>
-            </Border>
-
-            <!-- A RECEBER / A PAGAR -->
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
-                <Border Grid.Column="0"
-                        StrokeShape="RoundRectangle 12"
-                        StrokeThickness="1"
-                        Stroke="{StaticResource HairBrush}"
-                        BackgroundColor="{StaticResource Paper}"
-                        Padding="14,12">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="A receber (mês)" FontSize="11" TextColor="{StaticResource Steel}" />
-                        <Label Text="R$ 32.100" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Green}" />
-                    </VerticalStackLayout>
-                </Border>
-
-                <Border Grid.Column="1"
-                        StrokeShape="RoundRectangle 12"
-                        StrokeThickness="1"
-                        Stroke="{StaticResource HairBrush}"
-                        BackgroundColor="{StaticResource Paper}"
-                        Padding="14,12">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="A pagar (mês)" FontSize="11" TextColor="{StaticResource Steel}" />
-                        <Label Text="R$ 18.940" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Red}" />
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
-
-            <!-- VEÍCULOS EM VIAGEM / CUSTO MÉDIO POR KM -->
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
-                <Border Grid.Column="0"
-                        StrokeShape="RoundRectangle 12"
-                        StrokeThickness="1"
-                        Stroke="{StaticResource HairBrush}"
-                        BackgroundColor="{StaticResource Paper}"
-                        Padding="14,12">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Veículos em viagem" FontSize="11" TextColor="{StaticResource Steel}" />
-                        <Label Text="7" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
-                    </VerticalStackLayout>
-                </Border>
-
-                <Border Grid.Column="1"
-                        StrokeShape="RoundRectangle 12"
-                        StrokeThickness="1"
-                        Stroke="{StaticResource HairBrush}"
-                        BackgroundColor="{StaticResource Paper}"
-                        Padding="14,12">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Custo médio / KM" FontSize="11" TextColor="{StaticResource Steel}" />
-                        <Label Text="R$ 1,84" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
-
-            <!-- ENTRADAS × SAÍDAS (gráfico de barras em XAML puro, dados de exemplo) -->
-            <Label Text="Entradas × saídas"
-                   FontSize="13.5"
-                   FontAttributes="Bold"
-                   TextColor="{StaticResource Asphalt}"
-                   Margin="0,10,0,0" />
-
-            <Border StrokeShape="RoundRectangle 14"
-                    StrokeThickness="1"
-                    Stroke="{StaticResource HairBrush}"
-                    BackgroundColor="{StaticResource Paper}"
-                    Padding="14">
-                <VerticalStackLayout Spacing="10">
-
-                    <Grid ColumnDefinitions="*,*,*,*,*,*" RowDefinitions="110,Auto" RowSpacing="6">
-
-                        <!-- Abr -->
-                        <HorizontalStackLayout Grid.Column="0" Grid.Row="0" Spacing="3" HorizontalOptions="Center" VerticalOptions="End">
-                            <BoxView Color="{StaticResource Green}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="87" VerticalOptions="End" />
-                            <BoxView Color="{StaticResource Red}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="59" VerticalOptions="End" />
-                        </HorizontalStackLayout>
-                        <Label Grid.Column="0" Grid.Row="1" Text="Abr" FontSize="10" TextColor="{StaticResource Steel}" HorizontalOptions="Center" />
-
-                        <!-- Mai -->
-                        <HorizontalStackLayout Grid.Column="1" Grid.Row="0" Spacing="3" HorizontalOptions="Center" VerticalOptions="End">
-                            <BoxView Color="{StaticResource Green}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="96" VerticalOptions="End" />
-                            <BoxView Color="{StaticResource Red}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="65" VerticalOptions="End" />
-                        </HorizontalStackLayout>
-                        <Label Grid.Column="1" Grid.Row="1" Text="Mai" FontSize="10" TextColor="{StaticResource Steel}" HorizontalOptions="Center" />
-
-                        <!-- Jun -->
-                        <HorizontalStackLayout Grid.Column="2" Grid.Row="0" Spacing="3" HorizontalOptions="Center" VerticalOptions="End">
-                            <BoxView Color="{StaticResource Green}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="82" VerticalOptions="End" />
-                            <BoxView Color="{StaticResource Red}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="55" VerticalOptions="End" />
-                        </HorizontalStackLayout>
-                        <Label Grid.Column="2" Grid.Row="1" Text="Jun" FontSize="10" TextColor="{StaticResource Steel}" HorizontalOptions="Center" />
-
-                        <!-- Jul -->
-                        <HorizontalStackLayout Grid.Column="3" Grid.Row="0" Spacing="3" HorizontalOptions="Center" VerticalOptions="End">
-                            <BoxView Color="{StaticResource Green}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="103" VerticalOptions="End" />
-                            <BoxView Color="{StaticResource Red}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="64" VerticalOptions="End" />
-                        </HorizontalStackLayout>
-                        <Label Grid.Column="3" Grid.Row="1" Text="Jul" FontSize="10" TextColor="{StaticResource Steel}" HorizontalOptions="Center" />
-
-                        <!-- Ago -->
-                        <HorizontalStackLayout Grid.Column="4" Grid.Row="0" Spacing="3" HorizontalOptions="Center" VerticalOptions="End">
-                            <BoxView Color="{StaticResource Green}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="94" VerticalOptions="End" />
-                            <BoxView Color="{StaticResource Red}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="62" VerticalOptions="End" />
-                        </HorizontalStackLayout>
-                        <Label Grid.Column="4" Grid.Row="1" Text="Ago" FontSize="10" TextColor="{StaticResource Steel}" HorizontalOptions="Center" />
-
-                        <!-- Set -->
-                        <HorizontalStackLayout Grid.Column="5" Grid.Row="0" Spacing="3" HorizontalOptions="Center" VerticalOptions="End">
-                            <BoxView Color="{StaticResource Green}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="110" VerticalOptions="End" />
-                            <BoxView Color="{StaticResource Red}" CornerRadius="4,4,0,0" WidthRequest="14" HeightRequest="69" VerticalOptions="End" />
-                        </HorizontalStackLayout>
-                        <Label Grid.Column="5" Grid.Row="1" Text="Set" FontSize="10" TextColor="{StaticResource Steel}" HorizontalOptions="Center" />
+                <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="0">
+                    <Grid>
+                        <BoxView Color="#F2B705" Opacity="0.12" CornerRadius="50" WidthRequest="100" HeightRequest="100" HorizontalOptions="End" VerticalOptions="Start" TranslationX="30" TranslationY="-30" />
+                        <VerticalStackLayout Spacing="4" Padding="18,18,18,16">
+                            <Label Text="Saldo atual em caixa" FontSize="12" TextColor="#5B6470" />
+                            <Label Text="R$ 84.320,50" FontFamily="PlexMedium" FontSize="34" TextColor="#1E2124" />
+                            <Label Text="Previsão para o fim do mês: R$ 96.180,00" FontSize="12" TextColor="#2E7D5B" Margin="0,2,0,0" />
+                        </VerticalStackLayout>
                     </Grid>
+                </Border>
 
-                    <BoxView HeightRequest="1" Color="{StaticResource Hair}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Border Grid.Column="0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="14,12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="A receber (mês)" FontSize="11" TextColor="#5B6470" />
+                        <Label Text="R$ 32.100" FontSize="18" FontAttributes="Bold" TextColor="#2E7D5B" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="14,12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="A pagar (mês)" FontSize="11" TextColor="#5B6470" />
+                        <Label Text="R$ 18.940" FontSize="18" FontAttributes="Bold" TextColor="#B23A2E" />
+                    </VerticalStackLayout>
+                </Border>
+                </Grid>
+            </VerticalStackLayout>
 
-                    <!-- Legenda -->
+            <!-- Bloco frota (KPIs) -->
+            <Grid x:Name="BlocoFrotaKpi" ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Border Grid.Column="0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="14,12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Veículos em viagem" FontSize="11" TextColor="#5B6470" />
+                        <Label Text="7" FontSize="18" FontAttributes="Bold" TextColor="#1E2124" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="14,12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Custo médio / KM" FontSize="11" TextColor="#5B6470" />
+                        <Label Text="R$ 1,84" FontSize="18" FontAttributes="Bold" TextColor="#1E2124" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Bloco financeiro (gráficos) -->
+            <VerticalStackLayout x:Name="BlocoFinGraficos" Spacing="12">
+            <Label Text="Entradas × saídas" FontSize="13.5" FontAttributes="Bold" TextColor="#1E2124" Margin="0,10,0,0" />
+            <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="14">
+                <VerticalStackLayout Spacing="10">
+                    <Grid x:Name="GraficoGrid" RowDefinitions="110,Auto" RowSpacing="6" />
+                    <BoxView HeightRequest="1" Color="#E2E1D9" />
                     <HorizontalStackLayout Spacing="16" HorizontalOptions="Center">
                         <HorizontalStackLayout Spacing="6">
-                            <BoxView Color="{StaticResource Green}" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
-                            <Label Text="Entradas" FontSize="10" TextColor="{StaticResource Steel}" />
+                            <BoxView Color="#2E7D5B" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
+                            <Label Text="Entradas" FontSize="10" TextColor="#5B6470" />
                         </HorizontalStackLayout>
                         <HorizontalStackLayout Spacing="6">
-                            <BoxView Color="{StaticResource Red}" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
-                            <Label Text="Saídas" FontSize="10" TextColor="{StaticResource Steel}" />
+                            <BoxView Color="#B23A2E" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
+                            <Label Text="Saídas" FontSize="10" TextColor="#5B6470" />
                         </HorizontalStackLayout>
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Border>
-
-            <!-- DESPESAS POR CATEGORIA (barra empilhada no lugar do donut) -->
-            <Label Text="Despesas por categoria"
-                   FontSize="13.5"
-                   FontAttributes="Bold"
-                   TextColor="{StaticResource Asphalt}"
-                   Margin="0,10,0,0" />
-
-            <Border StrokeShape="RoundRectangle 14"
-                    StrokeThickness="1"
-                    Stroke="{StaticResource HairBrush}"
-                    BackgroundColor="{StaticResource Paper}"
-                    Padding="14">
+            <Label Text="Despesas por categoria" FontSize="13.5" FontAttributes="Bold" TextColor="#1E2124" Margin="0,10,0,0" />
+            <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="14">
                 <VerticalStackLayout Spacing="14">
-
                     <Border StrokeShape="RoundRectangle 7" StrokeThickness="0" HeightRequest="14">
                         <Grid ColumnDefinitions="40*,30*,15*,8*,7*" ColumnSpacing="2">
-                            <BoxView Grid.Column="0" Color="{StaticResource Asphalt}" />
-                            <BoxView Grid.Column="1" Color="{StaticResource Line}" />
-                            <BoxView Grid.Column="2" Color="{StaticResource Red}" />
-                            <BoxView Grid.Column="3" Color="{StaticResource Steel}" />
+                            <BoxView Grid.Column="0" Color="#1E2124" />
+                            <BoxView Grid.Column="1" Color="#F2B705" />
+                            <BoxView Grid.Column="2" Color="#B23A2E" />
+                            <BoxView Grid.Column="3" Color="#5B6470" />
                             <BoxView Grid.Column="4" Color="#C9C7BB" />
                         </Grid>
                     </Border>
-
                     <VerticalStackLayout Spacing="8">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                            <BoxView Grid.Column="0" Color="{StaticResource Asphalt}" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="Combustível" FontSize="12" TextColor="{StaticResource Asphalt}" />
-                            <Label Grid.Column="2" Text="40%" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
+                            <BoxView Grid.Column="0" Color="#1E2124" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Combustível" FontSize="12" TextColor="#1E2124" />
+                            <Label Grid.Column="2" Text="40%" FontSize="12" FontAttributes="Bold" TextColor="#1E2124" />
                         </Grid>
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                            <BoxView Grid.Column="0" Color="{StaticResource Line}" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="Salários" FontSize="12" TextColor="{StaticResource Asphalt}" />
-                            <Label Grid.Column="2" Text="30%" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
+                            <BoxView Grid.Column="0" Color="#F2B705" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Salários" FontSize="12" TextColor="#1E2124" />
+                            <Label Grid.Column="2" Text="30%" FontSize="12" FontAttributes="Bold" TextColor="#1E2124" />
                         </Grid>
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                            <BoxView Grid.Column="0" Color="{StaticResource Red}" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="Manutenção" FontSize="12" TextColor="{StaticResource Asphalt}" />
-                            <Label Grid.Column="2" Text="15%" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
+                            <BoxView Grid.Column="0" Color="#B23A2E" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Manutenção" FontSize="12" TextColor="#1E2124" />
+                            <Label Grid.Column="2" Text="15%" FontSize="12" FontAttributes="Bold" TextColor="#1E2124" />
                         </Grid>
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                            <BoxView Grid.Column="0" Color="{StaticResource Steel}" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="Pedágios" FontSize="12" TextColor="{StaticResource Asphalt}" />
-                            <Label Grid.Column="2" Text="8%" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
+                            <BoxView Grid.Column="0" Color="#5B6470" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Pedágios" FontSize="12" TextColor="#1E2124" />
+                            <Label Grid.Column="2" Text="8%" FontSize="12" FontAttributes="Bold" TextColor="#1E2124" />
                         </Grid>
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                             <BoxView Grid.Column="0" Color="#C9C7BB" CornerRadius="4" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="Outros" FontSize="12" TextColor="{StaticResource Asphalt}" />
-                            <Label Grid.Column="2" Text="7%" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
+                            <Label Grid.Column="1" Text="Outros" FontSize="12" TextColor="#1E2124" />
+                            <Label Grid.Column="2" Text="7%" FontSize="12" FontAttributes="Bold" TextColor="#1E2124" />
                         </Grid>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
+            </VerticalStackLayout>
 
-            <!-- RANKING DE EFICIÊNCIA -->
-            <Label Text="Ranking de eficiência"
-                   FontSize="13.5"
-                   FontAttributes="Bold"
-                   TextColor="{StaticResource Asphalt}"
-                   Margin="0,10,0,0" />
-
-            <Border StrokeShape="RoundRectangle 14"
-                    StrokeThickness="1"
-                    Stroke="{StaticResource HairBrush}"
-                    BackgroundColor="{StaticResource Paper}"
-                    Padding="14">
-                <VerticalStackLayout Spacing="12">
-
-                    <!-- Rota 1 -->
-                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" VerticalOptions="Center">
-                        <Border Grid.Column="0"
-                                StrokeShape="RoundRectangle 6"
-                                StrokeThickness="0"
-                                BackgroundColor="{StaticResource Concrete}"
-                                WidthRequest="26" HeightRequest="26">
-                            <Label Text="1" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" HorizontalOptions="Center" VerticalOptions="Center" />
+            <!-- Bloco frota (ranking) -->
+            <VerticalStackLayout x:Name="BlocoFrotaRank" Spacing="12">
+            <Label Text="Ranking de eficiência" FontSize="13.5" FontAttributes="Bold" TextColor="#1E2124" Margin="0,10,0,0" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Border x:Name="BtnRankRotas" Grid.Column="0" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#2B2F34" BackgroundColor="#2B2F34" Padding="7">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer CommandParameter="rotas" Tapped="OnRankTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="BtnRankRotasLabel" Text="Rotas" FontSize="12" TextColor="White" HorizontalOptions="Center" />
+                </Border>
+                <Border x:Name="BtnRankVeiculos" Grid.Column="1" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="7">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer CommandParameter="veiculos" Tapped="OnRankTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="BtnRankVeiculosLabel" Text="Veículos" FontSize="12" TextColor="#5B6470" HorizontalOptions="Center" />
+                </Border>
+                </Grid>
+            <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="14">
+            <VerticalStackLayout x:Name="ListaRankRotas" IsVisible="True" Spacing="0">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,9">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 6" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="22" HeightRequest="22" VerticalOptions="Center">
+                            <Label Text="1" FontSize="11" FontAttributes="Bold" TextColor="#1E2124" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="1">
-                            <Label Text="Belo Horizonte → São Paulo" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
-                            <Label Text="Mais lucrativa · 12 viagens" FontSize="11" TextColor="{StaticResource Steel}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                            <Label Text="Belo Horizonte → São Paulo" FontSize="13" TextColor="#1E2124" />
+                            <Label Text="Mais lucrativa · 12 viagens" FontSize="11" TextColor="#5B6470" />
                         </VerticalStackLayout>
-                        <Label Grid.Column="2" Text="+R$ 9.240" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Green}" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="+R$ 9.240" FontSize="13" FontAttributes="Bold" TextColor="#2E7D5B" VerticalOptions="Center" />
                     </Grid>
-
-                    <BoxView HeightRequest="1" Color="{StaticResource Hair}" />
-
-                    <!-- Rota 2 -->
-                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" VerticalOptions="Center">
-                        <Border Grid.Column="0"
-                                StrokeShape="RoundRectangle 6"
-                                StrokeThickness="0"
-                                BackgroundColor="{StaticResource Concrete}"
-                                WidthRequest="26" HeightRequest="26">
-                            <Label Text="2" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,9">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 6" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="22" HeightRequest="22" VerticalOptions="Center">
+                            <Label Text="2" FontSize="11" FontAttributes="Bold" TextColor="#1E2124" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="1">
-                            <Label Text="Uberlândia → Rio de Janeiro" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
-                            <Label Text="8 viagens" FontSize="11" TextColor="{StaticResource Steel}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                            <Label Text="Uberlândia → Rio de Janeiro" FontSize="13" TextColor="#1E2124" />
+                            <Label Text="8 viagens" FontSize="11" TextColor="#5B6470" />
                         </VerticalStackLayout>
-                        <Label Grid.Column="2" Text="+R$ 6.310" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Green}" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="+R$ 6.310" FontSize="13" FontAttributes="Bold" TextColor="#2E7D5B" VerticalOptions="Center" />
                     </Grid>
-
-                    <BoxView HeightRequest="1" Color="{StaticResource Hair}" />
-
-                    <!-- Rota 3 -->
-                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" VerticalOptions="Center">
-                        <Border Grid.Column="0"
-                                StrokeShape="RoundRectangle 6"
-                                StrokeThickness="0"
-                                BackgroundColor="{StaticResource Concrete}"
-                                WidthRequest="26" HeightRequest="26">
-                            <Label Text="3" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,9">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 6" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="22" HeightRequest="22" VerticalOptions="Center">
+                            <Label Text="3" FontSize="11" FontAttributes="Bold" TextColor="#1E2124" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="1">
-                            <Label Text="Contagem → Salvador" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Asphalt}" />
-                            <Label Text="Maior custo de operação" FontSize="11" TextColor="{StaticResource Steel}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                            <Label Text="Contagem → Salvador" FontSize="13" TextColor="#1E2124" />
+                            <Label Text="Maior custo de operação" FontSize="11" TextColor="#5B6470" />
                         </VerticalStackLayout>
-                        <Label Grid.Column="2" Text="-R$ 1.120" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Red}" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="-R$ 1.120" FontSize="13" FontAttributes="Bold" TextColor="#B23A2E" VerticalOptions="Center" />
                     </Grid>
-
-                </VerticalStackLayout>
+            </VerticalStackLayout>
+            <VerticalStackLayout x:Name="ListaRankVeiculos" IsVisible="False" Spacing="0">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,9">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 6" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="22" HeightRequest="22" VerticalOptions="Center">
+                            <Label Text="1" FontSize="11" FontAttributes="Bold" TextColor="#1E2124" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                            <Label Text="Volvo FH 540 · ABC1D23" FontSize="13" TextColor="#1E2124" />
+                            <Label Text="Maior custo por KM" FontSize="11" TextColor="#5B6470" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="R$ 2,41/km" FontSize="13" FontAttributes="Bold" TextColor="#B23A2E" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,9">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 6" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="22" HeightRequest="22" VerticalOptions="Center">
+                            <Label Text="2" FontSize="11" FontAttributes="Bold" TextColor="#1E2124" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                            <Label Text="Scania R450 · MER4K99" FontSize="13" TextColor="#1E2124" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="R$ 2,05/km" FontSize="13" FontAttributes="Bold" TextColor="#B23A2E" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,9">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 6" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="22" HeightRequest="22" VerticalOptions="Center">
+                            <Label Text="3" FontSize="11" FontAttributes="Bold" TextColor="#1E2124" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                            <Label Text="Iveco Tector · QWE2B34" FontSize="13" TextColor="#1E2124" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="R$ 1,32/km" FontSize="13" FontAttributes="Bold" TextColor="#2E7D5B" VerticalOptions="Center" />
+                    </Grid>
+            </VerticalStackLayout>
             </Border>
+            </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
 
-        </VerticalStackLayout>
-    </ScrollView>
+
+        <ctrl:BottomNavBar Grid.Row="2" Active="Home" />
+
+        <ctrl:ToastView x:Name="Toast" Grid.Row="1" VerticalOptions="End" />
+    </Grid>
 </ContentPage>
