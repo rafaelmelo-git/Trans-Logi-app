@@ -17,5 +17,16 @@ public static class Formato
             NumberStyles.Float, CultureInfo.InvariantCulture, out valor);
     }
 
+    public static bool TentarDecimal(string? texto, out decimal valor)
+    {
+        valor = 0m;
+        if (string.IsNullOrWhiteSpace(texto))
+            return false;
+
+        return decimal.TryParse(texto.Trim().Replace(',', '.'),
+            NumberStyles.Float, CultureInfo.InvariantCulture, out valor);
+    }
+
     public static string Moeda(double valor) => "R$ " + valor.ToString("N2", PtBr);
+    public static string Moeda(decimal valor) => "R$ " + valor.ToString("N2", PtBr);
 }

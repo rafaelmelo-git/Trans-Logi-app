@@ -77,6 +77,34 @@
 
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="12" Padding="16,16,16,96">
+
+            <!-- Card Resumo: Saldo Atual e Previsão Futura -->
+            <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="0">
+                <Grid>
+                    <BoxView Color="#F2B705" Opacity="0.12" CornerRadius="50" WidthRequest="100" HeightRequest="100" HorizontalOptions="End" VerticalOptions="Start" TranslationX="30" TranslationY="-30" />
+                    <VerticalStackLayout Spacing="4" Padding="16,16,16,14">
+                        <Label Text="Saldo atual em caixa (Realizado)" FontSize="11.5" TextColor="#5B6470" />
+                        <Label x:Name="CardSaldoAtual" Text="R$ 0,00" FontSize="28" FontAttributes="Bold" TextColor="#1E2124" />
+                        <Label x:Name="CardPrevisao" Text="Previsão com pendentes: R$ 0,00" FontSize="11.5" TextColor="#2E7D5B" Margin="0,2,0,0" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,0,0,4">
+                <Border Grid.Column="0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="A receber (pendente)" FontSize="10.5" TextColor="#5B6470" />
+                        <Label x:Name="CardPendenteReceber" Text="R$ 0,00" FontSize="15" FontAttributes="Bold" TextColor="#2E7D5B" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="A pagar (pendente)" FontSize="10.5" TextColor="#5B6470" />
+                        <Label x:Name="CardPendentePagar" Text="R$ 0,00" FontSize="15" FontAttributes="Bold" TextColor="#B23A2E" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
             <HorizontalStackLayout Spacing="8" Margin="0,0,0,4">
                 <Border x:Name="ChipTodas" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1E2124" BackgroundColor="#1E2124" Padding="12,6">
                     <Border.GestureRecognizers>
@@ -219,6 +247,13 @@
                 <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
                     <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
                     <Label Text="Nova movimentação" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Tipo de movimentação" Style="{StaticResource CampoLabel}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button x:Name="BtnTipoReceita" Text="Receita (Entrada)" Style="{StaticResource BtnToggle}" Clicked="OnTipoReceita" />
+                            <Button x:Name="BtnTipoDespesa" Grid.Column="1" Text="Despesa (Saída)" Style="{StaticResource BtnToggle}" Clicked="OnTipoDespesa" />
+                        </Grid>
+                    </VerticalStackLayout>
                     <VerticalStackLayout Spacing="5">
                     <Label Text="Valor (R$)" Style="{StaticResource CampoLabel}" />
                     <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">

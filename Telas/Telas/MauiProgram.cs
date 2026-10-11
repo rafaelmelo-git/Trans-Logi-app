@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+using Telas.Dados;
+using Telas.Paginas;
+using Telas.Servicos;
 
 namespace Telas
 {
@@ -14,6 +17,10 @@ namespace Telas
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
+
+            builder.Services.AddDbContext<PlaceholderDbContext>();
+            builder.Services.AddScoped<IFinanceiroService, FinanceiroService>();
+            builder.Services.AddTransient<FinanceiroPage>();
 
 #if DEBUG
     		builder.Logging.AddDebug();
