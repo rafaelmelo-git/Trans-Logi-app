@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ctrl="clr-namespace:Trans_logi.Controls"
+             x:Class="Trans_logi.Views.Financeiro.FinanceiroPage"
+             Title="Financeiro"
+             BackgroundColor="White"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <Style x:Key="CampoLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="TextColor" Value="#5B6470" />
+        </Style>
+        <Style x:Key="CampoBox" TargetType="Border">
+            <Setter Property="Stroke" Value="#E2E1D9" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style x:Key="CampoEntry" TargetType="Entry">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="#1E2124" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="PlaceholderColor" Value="#9AA0A8" />
+        </Style>
+        <Style x:Key="CampoPicker" TargetType="Picker">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="#1E2124" />
+            <Setter Property="TitleColor" Value="#9AA0A8" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+        </Style>
+        <Style x:Key="CampoData" TargetType="DatePicker">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="#1E2124" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+        </Style>
+        <Style x:Key="BtnPrimario" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#1E2124" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HeightRequest" Value="44" />
+        </Style>
+        <Style x:Key="BtnGhost" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#EAEAE4" />
+            <Setter Property="TextColor" Value="#1E2124" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HeightRequest" Value="44" />
+        </Style>
+        <Style x:Key="BtnSecundario" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="BorderColor" Value="#E2E1D9" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="TextColor" Value="#1E2124" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="Margin" Value="0,14,0,0" />
+        </Style>
+        <Style x:Key="BtnToggle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="BorderColor" Value="#E2E1D9" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="TextColor" Value="#5B6470" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="HeightRequest" Value="40" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <ctrl:PageHeader Grid.Row="0" Titulo="Financeiro" Subtitulo="Fluxo de caixa e movimentações" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="12" Padding="16,16,16,96">
+
+            <!-- Card Resumo: Saldo Atual e Previsão Futura -->
+            <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="0">
+                <Grid>
+                    <BoxView Color="#F2B705" Opacity="0.12" CornerRadius="50" WidthRequest="100" HeightRequest="100" HorizontalOptions="End" VerticalOptions="Start" TranslationX="30" TranslationY="-30" />
+                    <VerticalStackLayout Spacing="4" Padding="16,16,16,14">
+                        <Label Text="Saldo atual em caixa (Realizado)" FontSize="11.5" TextColor="#5B6470" />
+                        <Label x:Name="CardSaldoAtual" Text="R$ 0,00" FontSize="28" FontAttributes="Bold" TextColor="#1E2124" />
+                        <Label x:Name="CardPrevisao" Text="Previsão com pendentes: R$ 0,00" FontSize="11.5" TextColor="#2E7D5B" Margin="0,2,0,0" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,0,0,4">
+                <Border Grid.Column="0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="A receber (pendente)" FontSize="10.5" TextColor="#5B6470" />
+                        <Label x:Name="CardPendenteReceber" Text="R$ 0,00" FontSize="15" FontAttributes="Bold" TextColor="#2E7D5B" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" StrokeShape="RoundRectangle 12" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="A pagar (pendente)" FontSize="10.5" TextColor="#5B6470" />
+                        <Label x:Name="CardPendentePagar" Text="R$ 0,00" FontSize="15" FontAttributes="Bold" TextColor="#B23A2E" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <HorizontalStackLayout Spacing="8" Margin="0,0,0,4">
+                <Border x:Name="ChipTodas" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1E2124" BackgroundColor="#1E2124" Padding="12,6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer CommandParameter="todas" Tapped="OnChipTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="ChipTodasLabel" Text="Todas" FontSize="12" FontAttributes="Bold" TextColor="White" />
+                </Border>
+                <Border x:Name="ChipPendentes" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer CommandParameter="pendente" Tapped="OnChipTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="ChipPendentesLabel" Text="Pendentes" FontSize="12" FontAttributes="None" TextColor="#5B6470" />
+                </Border>
+                <Border x:Name="ChipPagas" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer CommandParameter="pago" Tapped="OnChipTapped" />
+                    </Border.GestureRecognizers>
+                    <Label x:Name="ChipPagasLabel" Text="Pagas/Recebidas" FontSize="12" FontAttributes="None" TextColor="#5B6470" />
+                </Border>
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout x:Name="ListaMov" Spacing="0">
+                <Border StyleId="pago" StrokeThickness="0" BackgroundColor="Transparent" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,11">
+                            <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
+                                <Path Data="M 4 6 H 20 A 2 2 0 0 1 22 8 V 16 A 2 2 0 0 1 20 18 H 4 A 2 2 0 0 1 2 16 V 8 A 2 2 0 0 1 4 6 Z M 9 12 A 3 3 0 1 0 15 12 A 3 3 0 1 0 9 12 Z" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="Frete BH → SP" FontSize="13.5" TextColor="#1E2124" />
+                                <Label Text="Frete · Pix" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
+                                <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#E7F1EC" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
+                                    <Label Text="Recebido" FontSize="10" TextColor="#2E7D5B" />
+                                </Border>
+                            </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="+R$ 4.200,00" FontSize="13.5" FontAttributes="Bold" TextColor="#2E7D5B" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border StyleId="pago" StrokeThickness="0" BackgroundColor="Transparent" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,11">
+                            <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
+                                <Path Data="M 1 3 h 13 v 13 H 1 Z M 14 8 h 4 l 3 3 v 5 h -7 V 8 Z M 3.7 18.5 A 1.8 1.8 0 1 0 7.3 18.5 A 1.8 1.8 0 1 0 3.7 18.5 Z M 15.7 18.5 A 1.8 1.8 0 1 0 19.3 18.5 A 1.8 1.8 0 1 0 15.7 18.5 Z" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="Diesel — posto Ipiranga" FontSize="13.5" TextColor="#1E2124" />
+                                <Label Text="Combustível · Cartão corporativo" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
+                                <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#E7F1EC" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
+                                    <Label Text="Pago" FontSize="10" TextColor="#2E7D5B" />
+                                </Border>
+                            </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="-R$ 980,00" FontSize="13.5" FontAttributes="Bold" TextColor="#B23A2E" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border StyleId="pendente" StrokeThickness="0" BackgroundColor="Transparent" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,11">
+                            <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
+                                <Path Data="M 4 6 H 20 A 2 2 0 0 1 22 8 V 16 A 2 2 0 0 1 20 18 H 4 A 2 2 0 0 1 2 16 V 8 A 2 2 0 0 1 4 6 Z M 9 12 A 3 3 0 1 0 15 12 A 3 3 0 1 0 9 12 Z" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="Parcela 3/24 — Financ. Volvo" FontSize="13.5" TextColor="#1E2124" />
+                                <Label Text="Financiamento · Boleto" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
+                                <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#FBF2DA" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
+                                    <Label Text="Pendente · vence 20/09" FontSize="10" TextColor="#8A6300" />
+                                </Border>
+                            </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="-R$ 3.150,00" FontSize="13.5" FontAttributes="Bold" TextColor="#B23A2E" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border StyleId="pago" StrokeThickness="0" BackgroundColor="Transparent" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,11">
+                            <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
+                                <Path Data="M 4 19 A 2 2 0 1 0 8 19 A 2 2 0 1 0 4 19 Z M 16 5 A 2 2 0 1 0 20 5 A 2 2 0 1 0 16 5 Z M 8 19 h 7 a 3 3 0 0 0 3 -3 a 3 3 0 0 0 -3 -3 H 9 a 3 3 0 0 1 -3 -3 a 3 3 0 0 1 3 -3 h 7" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="Pedágio Rodovia Fernão Dias" FontSize="13.5" TextColor="#1E2124" />
+                                <Label Text="Pedágio · Cartão corporativo" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
+                                <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#E7F1EC" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
+                                    <Label Text="Pago" FontSize="10" TextColor="#2E7D5B" />
+                                </Border>
+                            </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="-R$ 214,50" FontSize="13.5" FontAttributes="Bold" TextColor="#B23A2E" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border StyleId="pendente" StrokeThickness="0" BackgroundColor="Transparent" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,11">
+                            <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
+                                <Path Data="M 4 6 H 20 A 2 2 0 0 1 22 8 V 16 A 2 2 0 0 1 20 18 H 4 A 2 2 0 0 1 2 16 V 8 A 2 2 0 0 1 4 6 Z M 9 12 A 3 3 0 1 0 15 12 A 3 3 0 1 0 9 12 Z" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                <Label Text="Manutenção — troca de óleo" FontSize="13.5" TextColor="#1E2124" />
+                                <Label Text="Manutenção · Transferência TED" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
+                                <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#FBF2DA" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
+                                    <Label Text="Pendente" FontSize="10" TextColor="#8A6300" />
+                                </Border>
+                            </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="-R$ 620,00" FontSize="13.5" FontAttributes="Bold" TextColor="#B23A2E" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="#E2E1D9" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <Button Text="Cadastrar financiamento / dívida" Style="{StaticResource BtnSecundario}" Clicked="OnAbrirFinanciamento" />
+            <Button Text="Exportar relatório do mês" Style="{StaticResource BtnSecundario}" Clicked="OnExportar" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="1" StrokeShape="Ellipse" StrokeThickness="0" BackgroundColor="#1E2124" WidthRequest="48" HeightRequest="48" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,18,18">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnFabTapped" />
+            </Border.GestureRecognizers>
+            <Border.Shadow>
+                <Shadow Brush="#1E2124" Opacity="0.35" Radius="12" Offset="0,6" />
+            </Border.Shadow>
+            <Path Data="M 12 5 v 14 M 5 12 h 14" Aspect="None" Stroke="#F2B705" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.85" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+
+        <ctrl:BottomNavBar Grid.Row="2" Active="Financeiro" />
+
+        <Grid x:Name="Overlay" Grid.RowSpan="3" IsVisible="False">
+            <BoxView Color="Black" Opacity="0.45">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFundoTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+        <Border x:Name="PainelNovaMov" IsVisible="False" VerticalOptions="End" StrokeShape="RoundRectangle 20,20,0,0" StrokeThickness="0" BackgroundColor="White" Padding="0">
+            <ScrollView>
+                <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
+                    <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
+                    <Label Text="Nova movimentação" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Tipo de movimentação" Style="{StaticResource CampoLabel}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button x:Name="BtnTipoReceita" Text="Receita (Entrada)" Style="{StaticResource BtnToggle}" Clicked="OnTipoReceita" />
+                            <Button x:Name="BtnTipoDespesa" Grid.Column="1" Text="Despesa (Saída)" Style="{StaticResource BtnToggle}" Clicked="OnTipoDespesa" />
+                        </Grid>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="5">
+                    <Label Text="Valor (R$)" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Entry x:Name="MovValor" Style="{StaticResource CampoEntry}" Keyboard="Numeric" Placeholder="0,00" />
+                    </Border>
+                </VerticalStackLayout>
+                <HorizontalStackLayout x:Name="MovValorErro" IsVisible="False" Spacing="4">
+                    <Path Data="M 10.3 3.9 L 1.8 18 a 2 2 0 0 0 1.7 3 h 17 a 2 2 0 0 0 1.7 -3 L 13.7 3.9 a 2 2 0 0 0 -3.4 0 Z M 12 9 v 4 M 12 17 h 0.01" Aspect="None" Stroke="#B23A2E" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.55" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Label x:Name="MovValorErroTexto" Text="O valor não pode ser negativo." FontSize="11.5" TextColor="#B23A2E" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Descrição" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Entry x:Name="MovDescricao" Style="{StaticResource CampoEntry}" Placeholder="Ex: Frete Contagem → Salvador" />
+                    </Border>
+                </VerticalStackLayout>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="5">
+                    <Label Text="Categoria" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Picker x:Name="MovCategoria" Style="{StaticResource CampoPicker}" />
+                    </Border>
+                </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                    <Label Text="Forma de pagamento" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Picker x:Name="MovForma" Style="{StaticResource CampoPicker}" />
+                    </Border>
+                </VerticalStackLayout>
+                </Grid>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Status" Style="{StaticResource CampoLabel}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button x:Name="BtnStatusPendente" Text="Pendente" Style="{StaticResource BtnToggle}" Clicked="OnStatusPendente" />
+                        <Button x:Name="BtnStatusPago" Grid.Column="1" Text="Pago/Recebido" Style="{StaticResource BtnToggle}" Clicked="OnStatusPago" />
+                    </Grid>
+                </VerticalStackLayout>
+                <VerticalStackLayout x:Name="CampoDataPag" Spacing="5">
+                    <Label Text="Data de pagamento/recebimento" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <DatePicker x:Name="MovDataPag" Style="{StaticResource CampoData}" />
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Data de vencimento (opcional)" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <DatePicker x:Name="MovVencimento" Style="{StaticResource CampoData}" />
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Vincular à viagem (opcional)" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Picker x:Name="MovViagem" Style="{StaticResource CampoPicker}" />
+                    </Border>
+                </VerticalStackLayout>
+                <Border StrokeShape="RoundRectangle 9" StrokeThickness="1" Stroke="#E2E1D9" StrokeDashArray="3,3" BackgroundColor="White" Padding="10">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnAnexar" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="6">
+                        <Path Data="M 23 19 a 2 2 0 0 1 -2 2 H 3 a 2 2 0 0 1 -2 -2 V 8 a 2 2 0 0 1 2 -2 h 4 l 2 -3 h 6 l 2 3 h 4 a 2 2 0 0 1 2 2 Z M 8 13 A 4 4 0 1 0 16 13 A 4 4 0 1 0 8 13 Z" Aspect="None" Stroke="#5B6470" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Label x:Name="AnexoLabel" Text="Anexar comprovante (câmera ou galeria)" FontSize="12" TextColor="#5B6470" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                    <Button Text="Cancelar" Style="{StaticResource BtnGhost}" Clicked="OnFecharPainel" />
+                    <Button Grid.Column="1" Text="Salvar" Style="{StaticResource BtnPrimario}" Clicked="OnSalvarMov" />
+                </Grid>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+        <Border x:Name="PainelFinanciamento" IsVisible="False" VerticalOptions="End" StrokeShape="RoundRectangle 20,20,0,0" StrokeThickness="0" BackgroundColor="White" Padding="0">
+            <ScrollView>
+                <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
+                    <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
+                    <Label Text="Novo financiamento / dívida" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
+                    <VerticalStackLayout Spacing="5">
+                    <Label Text="Descrição" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Entry x:Name="FinDescricao" Style="{StaticResource CampoEntry}" Placeholder="Ex: Financiamento caminhão Volvo" />
+                    </Border>
+                </VerticalStackLayout>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="5">
+                    <Label Text="Qtd. de parcelas" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Entry x:Name="FinQtd" Style="{StaticResource CampoEntry}" Keyboard="Numeric" TextChanged="OnFinCalc" />
+                    </Border>
+                </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                    <Label Text="Valor da parcela (R$)" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Entry x:Name="FinValor" Style="{StaticResource CampoEntry}" Keyboard="Numeric" TextChanged="OnFinCalc" />
+                    </Border>
+                </VerticalStackLayout>
+                </Grid>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Vencimento da 1ª parcela" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <DatePicker x:Name="FinVencimento" Style="{StaticResource CampoData}" />
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Soma total (calculado)" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="#EAEAE4">
+                        <Entry x:Name="FinTotal" Style="{StaticResource CampoEntry}" IsReadOnly="True" FontAttributes="Bold" />
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Valor de quitação antecipada (opcional)" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Entry x:Name="FinQuitacao" Style="{StaticResource CampoEntry}" Keyboard="Numeric" Placeholder="0,00" />
+                    </Border>
+                </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                    <Button Text="Cancelar" Style="{StaticResource BtnGhost}" Clicked="OnFecharPainel" />
+                    <Button Grid.Column="1" Text="Gerar parcelas" Style="{StaticResource BtnPrimario}" Clicked="OnGerarParcelas" />
+                </Grid>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+        </Grid>
+
+        <ctrl:ToastView x:Name="Toast" Grid.Row="1" VerticalOptions="End" />
+    </Grid>
+</ContentPage>

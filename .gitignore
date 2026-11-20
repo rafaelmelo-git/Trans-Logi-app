@@ -1,26 +1,8 @@
-# Dependências
-node_modules/
-.pnpm-store/
+﻿################################################################################
+# Este arquivo .gitignore foi criado automaticamente pelo Microsoft(R) Visual Studio.
+################################################################################
 
-# Build
-dist/
-build/
-.next/
-out/
-
-# Ambiente
-.env
-.env.local
-.env.*.local
-
-# Sistema
-.DS_Store
-Thumbs.db
-
-# Editor
-.vscode/
-.idea/
-
-# Logs
-*.log
-npm-debug.log*
+.vs/
+bin/
+obj/
+*.user
