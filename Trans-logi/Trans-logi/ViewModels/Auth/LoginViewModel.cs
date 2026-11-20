@@ -64,7 +64,7 @@ public partial class LoginViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            MensagemErro = $"{ex.GetType().Name}: {ex.Message}";
+            MensagemErro = "Não foi possível conectar à sua conta Google. Verifique sua internet e tente novamente.";
         }
         finally
         {
