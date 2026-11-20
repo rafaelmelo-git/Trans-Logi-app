@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Trans_logi.Views.Auth.PendingApprovalPage"
+             Title="Aguardando aprovação"
+             BackgroundColor="White"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <BoxView Grid.Row="0" HeightRequest="5">
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#F2B705" Offset="0.0" />
+                    <GradientStop Color="#C99600" Offset="1.0" />
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <VerticalStackLayout x:Name="Conteudo" Grid.Row="1" Padding="28,56,28,0" Spacing="10">
+            <HorizontalStackLayout Spacing="12" Margin="0,0,0,22">
+                <Border BackgroundColor="#1E2124" WidthRequest="44" HeightRequest="44"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                    <Image Source="truck_icon.svg" WidthRequest="24" HeightRequest="24"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="Trans-Logi" FontFamily="OswaldSemiBold" FontSize="22"
+                       TextColor="#1E2124" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Label Text="Aguardando aprovação"
+                   FontFamily="OswaldSemiBold" FontSize="26" LineHeight="1.15" TextColor="#1E2124" />
+
+            <Label Text="Seu cadastro foi criado. Um administrador da sua empresa precisa liberar o seu acesso e definir o seu perfil. Depois disso, é só entrar de novo."
+                   FontFamily="IBMPlexSans" FontSize="13.5" LineHeight="1.55" TextColor="#5B6470"
+                   MaximumWidthRequest="300" HorizontalOptions="Start" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="2" Padding="28,0,28,40">
+            <Button Text="Sair"
+                    Clicked="OnSairClicked"
+                    FontFamily="IBMPlexSansMedium" FontSize="14"
+                    TextColor="#1E2124" BackgroundColor="White"
+                    BorderColor="#E2E1D9" BorderWidth="1" CornerRadius="10"
+                    HeightRequest="48" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
