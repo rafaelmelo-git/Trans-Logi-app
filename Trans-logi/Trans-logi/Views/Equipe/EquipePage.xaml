@@ -7,6 +7,37 @@
              BackgroundColor="White"
              Shell.NavBarIsVisible="False">
 
+    <ContentPage.Resources>
+        <Style x:Key="CampoLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="TextColor" Value="#5B6470" />
+        </Style>
+        <Style x:Key="BtnPrimario" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#1E2124" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HeightRequest" Value="44" />
+        </Style>
+        <Style x:Key="BtnGhost" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#EAEAE4" />
+            <Setter Property="TextColor" Value="#1E2124" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HeightRequest" Value="44" />
+        </Style>
+        <Style x:Key="BtnPerigo" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="BorderColor" Value="#B23A2E" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="TextColor" Value="#B23A2E" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HeightRequest" Value="44" />
+        </Style>
+    </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -14,67 +45,80 @@
 
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="12" Padding="16,16,16,96">
-            <Border StrokeShape="RoundRectangle 10" StrokeThickness="1" Stroke="#E2E1D9" StrokeDashArray="3,3" BackgroundColor="White" Padding="14">
-                <Label Text="Visível apenas para administradores. Novos logins via Google entram aqui como &quot;Aguardando aprovação&quot;." FontSize="12" LineHeight="1.4" TextColor="#5B6470" />
-            </Border>
 
-            <VerticalStackLayout Spacing="0">
+                <Border x:Name="ResumoBorder" StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#EAEAE4" Padding="14">
+                    <Label x:Name="ResumoLabel" Text="Carregando equipe..." FontSize="12.5" LineHeight="1.4" TextColor="#1E2124" />
+                </Border>
 
-                <VerticalStackLayout>
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,11">
-                        <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
-                            <Path Data="M 12 2 l 8 4 v 6 c 0 5 -3.4 8.5 -8 10 c -4.6 -1.5 -8 -5 -8 -10 V 6 Z" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="0">
-                            <Label Text="Lightning McQueen" FontSize="13.5" TextColor="#1E2124" />
-                            <Label x:Name="SubLightning" Text="lightning.mcqueen@gmail.com" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
-                            <Border x:Name="TagLightning" StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#F7E9E7" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
-                                <Label x:Name="TagLightningLabel" Text="Aguardando aprovação" FontSize="10" TextColor="#B23A2E" />
-                            </Border>
-                        </VerticalStackLayout>
-                        <Picker x:Name="PerfilPendente" Grid.Column="2" Title="Definir perfil" FontSize="11" TextColor="#1E2124" TitleColor="#5B6470" WidthRequest="130" VerticalOptions="Center" SelectedIndexChanged="OnPerfilSelecionado" />
-                    </Grid>
-                    <BoxView HeightRequest="1" Color="#E2E1D9" />
-                </VerticalStackLayout>
+                <HorizontalStackLayout Spacing="8">
+                    <Border x:Name="ChipPend" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1E2124" BackgroundColor="#1E2124" Padding="12,6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="pendentes" Tapped="OnChipTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="ChipPendLabel" Text="Aguardando" FontSize="12" FontAttributes="Bold" TextColor="White" />
+                    </Border>
+                    <Border x:Name="ChipAtivos" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="ativos" Tapped="OnChipTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="ChipAtivosLabel" Text="Ativos" FontSize="12" TextColor="#5B6470" />
+                    </Border>
+                    <Border x:Name="ChipTodos" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="todos" Tapped="OnChipTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="ChipTodosLabel" Text="Todos" FontSize="12" TextColor="#5B6470" />
+                    </Border>
+                </HorizontalStackLayout>
 
-                <VerticalStackLayout>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,11">
-                        <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
-                            <Path Data="M 16 21 v -2 a 4 4 0 0 0 -4 -4 H 6 a 4 4 0 0 0 -4 4 v 2 M 5 7 A 4 4 0 1 0 13 7 A 4 4 0 1 0 5 7 Z M 23 21 v -2 a 4 4 0 0 0 -3 -3.87 M 16 3.13 a 4 4 0 0 1 0 7.75" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="0">
-                            <Label Text="Paulinho Bacana" FontSize="13.5" TextColor="#1E2124" />
-                            <Label Text="Financeiro" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
-                            <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#E7F1EC" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
-                                <Label Text="Ativo" FontSize="10" TextColor="#2E7D5B" />
-                            </Border>
-                        </VerticalStackLayout>
-                    </Grid>
-                    <BoxView HeightRequest="1" Color="#E2E1D9" />
-                </VerticalStackLayout>
+                <ActivityIndicator x:Name="Spinner" IsRunning="False" IsVisible="False" Color="#1E2124" HeightRequest="24" />
 
-                <VerticalStackLayout>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,11">
-                        <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
-                            <Path Data="M 16 21 v -2 a 4 4 0 0 0 -4 -4 H 6 a 4 4 0 0 0 -4 4 v 2 M 5 7 A 4 4 0 1 0 13 7 A 4 4 0 1 0 5 7 Z M 23 21 v -2 a 4 4 0 0 0 -3 -3.87 M 16 3.13 a 4 4 0 0 1 0 7.75" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="0">
-                            <Label Text="Claudião" FontSize="13.5" TextColor="#1E2124" />
-                            <Label Text="Motorista/Operador" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
-                            <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#E7F1EC" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
-                                <Label Text="Ativo" FontSize="10" TextColor="#2E7D5B" />
-                            </Border>
-                        </VerticalStackLayout>
-                    </Grid>
-                </VerticalStackLayout>
+                <VerticalStackLayout x:Name="ListaUsuarios" Spacing="0" />
 
-            </VerticalStackLayout>
+                <Label x:Name="VazioLabel" IsVisible="False" Text="Nenhum usuário nesta lista."
+                       FontSize="12.5" TextColor="#5B6470" HorizontalTextAlignment="Center" Margin="0,24,0,0" />
             </VerticalStackLayout>
         </ScrollView>
-
 
         <ctrl:BottomNavBar Grid.Row="2" Active="Equipe" />
 
         <ctrl:ToastView x:Name="Toast" Grid.Row="1" VerticalOptions="End" />
+
+        <!-- Painel para definir o perfil -->
+        <Grid x:Name="Overlay" Grid.RowSpan="3" IsVisible="False">
+            <BoxView Color="Black" Opacity="0.45">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFundoTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <Border x:Name="PainelAcesso" IsVisible="False" VerticalOptions="End" StrokeShape="RoundRectangle 20,20,0,0" StrokeThickness="0" BackgroundColor="White" Padding="0">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
+                        <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
+                        <Label x:Name="PainelTitulo" Text="Definir perfil de acesso" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
+
+                        <VerticalStackLayout Spacing="0">
+                            <Label x:Name="UsuarioNome" FontSize="14" FontAttributes="Bold" TextColor="#1E2124" />
+                            <Label x:Name="UsuarioEmail" FontSize="12" TextColor="#5B6470" />
+                        </VerticalStackLayout>
+
+                        <Label Text="Perfil (define quais telas a pessoa vê)" Style="{StaticResource CampoLabel}" />
+                        <VerticalStackLayout x:Name="OpcoesPerfil" Spacing="8" />
+
+                        <Label x:Name="AutoAviso" IsVisible="False" FontSize="11.5" TextColor="#5B6470"
+                               Text="Este é o seu próprio acesso. Por segurança, você não pode removê-lo nem rebaixar o seu perfil." />
+                        <Label x:Name="AcessoErro" IsVisible="False" FontSize="11.5" TextColor="#B23A2E" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="Cancelar" Style="{StaticResource BtnGhost}" Clicked="OnFecharPainel" />
+                            <Button x:Name="BtnConfirmar" Grid.Column="1" Text="Aprovar acesso" Style="{StaticResource BtnPrimario}" Clicked="OnConfirmarAcesso" />
+                        </Grid>
+
+                        <Button x:Name="BtnDesativar" Text="Desativar acesso" Style="{StaticResource BtnPerigo}" IsVisible="False" Clicked="OnDesativar" />
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

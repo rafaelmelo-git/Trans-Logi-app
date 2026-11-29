@@ -1,12 +1,14 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Trans_logi.Services.Auth;
+using Trans_logi.Services.Notifications;
 
 namespace Trans_logi.ViewModels.Auth;
 
 public partial class LoginViewModel : ObservableObject
 {
     private readonly IAuthService _authService;
+    private readonly IPushService _pushService;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(NaoCarregando))]
@@ -19,9 +21,10 @@ public partial class LoginViewModel : ObservableObject
     public bool NaoCarregando => !Carregando;
     public bool TemMensagemErro => !string.IsNullOrEmpty(MensagemErro);
 
-    public LoginViewModel(IAuthService authService)
+    public LoginViewModel(IAuthService authService, IPushService pushService)
     {
         _authService = authService;
+        _pushService = pushService;
     }
 
     [RelayCommand]
@@ -48,6 +51,16 @@ public partial class LoginViewModel : ObservableObject
                 return;
             }
 
+            // Registra este aparelho para receber notificações (o administrador é avisado de novos
+            // usuários; o usuário novo é avisado quando for aprovado). Uma falha aqui NUNCA bloqueia o login.
+            try
+            {
+                await _pushService.RegistrarDispositivoAsync();
+            }
+            catch (Exception)
+            {
+            }
+
             // US16: usuário novo entra sempre como "aguardando_aprovacao"
             if (usuario.Status == "aguardando_aprovacao")
             {
@@ -56,13 +69,13 @@ public partial class LoginViewModel : ObservableObject
                 return;
             }
 
-            // Guarda o perfil vindo do banco: é ele que decide quais abas e blocos aparecem.
+            // O perfil vindo do banco decide quais abas e blocos aparecem.
             Sessao.Iniciar(usuario.Perfil);
 
             // US17: o Operador abre direto em Viagens; os demais perfis, na Home.
             await Shell.Current.GoToAsync(Sessao.RotaInicial);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             MensagemErro = "Não foi possível conectar à sua conta Google. Verifique sua internet e tente novamente.";
         }
