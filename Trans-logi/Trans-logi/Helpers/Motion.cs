@@ -39,17 +39,25 @@ public static class Motion
 #endif
     }
 
-    // ---- Entrada de tela: os blocos da tela sobem e aparecem em cascata ----
+    // ---- Entrada de tela: o conteúdo inteiro aparece de uma vez, com uma subida curta ----
+    // Antes eram até 8 blocos animados em cascata; no Android isso pesava e deixava a troca de aba "picada".
+    // Animar um bloco só é bem mais leve e fica contínuo.
     public static Task EnterPageAsync(ContentPage page)
     {
         if (page.Content is not Grid raiz)
             return Task.CompletedTask;
 
         var rolagem = raiz.Children.OfType<ScrollView>().FirstOrDefault();
-        if (rolagem?.Content is not Layout layout)
+        if (rolagem?.Content is not View conteudo)
             return Task.CompletedTask;
 
-        return StaggerAsync(layout.Children.OfType<View>(), stepMs: 45, max: 8, distance: 16);
+        conteudo.CancelAnimations();
+        conteudo.Opacity = 0;
+        conteudo.TranslationY = 10;
+
+        return Task.WhenAll(
+            FadeAsync(conteudo, 1, 220, Easing.CubicOut),
+            TranslateAsync(conteudo, 0, 0, 220, Easing.CubicOut));
     }
 
     /// <summary>

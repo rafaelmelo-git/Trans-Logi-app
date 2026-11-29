@@ -1,7 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
 using Supabase;
 using Trans_logi.Services.Auth;
+using Trans_logi.Controllers;
 using Trans_logi.Services.Financeiro;
+using Trans_logi.Services.Frota;
 using Trans_logi.ViewModels.Auth;
 using Trans_logi.Views.Auth;
 using Trans_logi.Views.Home;
@@ -40,6 +42,8 @@ namespace Trans_logi
 
             builder.Services.AddSingleton<IAuthService, SupabaseAuthService>();
             builder.Services.AddSingleton<IFinanceiroService, FinanceiroService>();
+            builder.Services.AddSingleton<IFrotaService, FrotaService>();
+            builder.Services.AddTransient<FrotaController>();
             builder.Services.AddTransient<LoginViewModel>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<PendingApprovalPage>();

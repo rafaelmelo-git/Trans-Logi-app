@@ -1,11 +1,16 @@
 using Trans_logi.Helpers;
 using Trans_logi.Services.Auth;
 using IconPath = Microsoft.Maui.Controls.Shapes.Path;
+using DotShape = Microsoft.Maui.Controls.Shapes.Ellipse;
 
 namespace Trans_logi.Controls;
 
 public partial class BottomNavBar : ContentView
 {
+    // Pontinho da aba ativa: troca a cor de preenchimento em vez de mexer na transparência da view,
+    // porque no Android o Opacity do retângulo colorido aparece como quadrado escuro.
+    private static readonly Brush PontoAtivo = new SolidColorBrush(Color.FromArgb("#F2B705"));
+
     // Uso: <ctrl:BottomNavBar Grid.Row="2" Active="Home" />
     // Valores de Active: Home, Financeiro, Frota, Viagens, Equipe
     public static readonly BindableProperty ActiveProperty =
@@ -57,14 +62,14 @@ public partial class BottomNavBar : ContentView
         Apply("Equipe", EquipeIcon, EquipeLabel, EquipeDot);
     }
 
-    private void Apply(string key, IconPath icon, Label label, BoxView dot)
+    private void Apply(string key, IconPath icon, Label label, DotShape dot)
     {
         bool ativo = string.Equals(Active, key, StringComparison.OrdinalIgnoreCase);
         var cor = Color.FromArgb(ativo ? "#1E2124" : "#5B6470");
 
         icon.Stroke = new SolidColorBrush(cor);
         label.TextColor = cor;
-        dot.Opacity = ativo ? 1 : 0;
+        dot.Fill = ativo ? PontoAtivo : Brush.Transparent;
     }
 
     private async void OnTabTapped(object? sender, TappedEventArgs e)
@@ -81,7 +86,7 @@ public partial class BottomNavBar : ContentView
     private async Task AnimarAtivoAsync()
     {
         IconPath? icone = null;
-        BoxView? ponto = null;
+        DotShape? ponto = null;
 
         switch (Active?.ToLowerInvariant())
         {
@@ -95,8 +100,8 @@ public partial class BottomNavBar : ContentView
         if (icone is null || ponto is null)
             return;
 
+        ponto.Fill = PontoAtivo;
         ponto.Scale = 0;
-        ponto.Opacity = 1;
 
         await Task.WhenAll(
             Motion.ScaleAsync(ponto, 1, 260, Easing.SpringOut),

@@ -81,7 +81,7 @@
             <!-- Card Resumo: Saldo Atual e Previsão Futura -->
             <Border StrokeShape="RoundRectangle 14" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="0">
                 <Grid>
-                    <BoxView Color="#F2B705" Opacity="0.12" CornerRadius="50" WidthRequest="100" HeightRequest="100" HorizontalOptions="End" VerticalOptions="Start" TranslationX="30" TranslationY="-30" />
+                    <Ellipse Fill="#FDF6E1" WidthRequest="100" HeightRequest="100" HorizontalOptions="End" VerticalOptions="Start" TranslationX="30" TranslationY="-30" />
                     <VerticalStackLayout Spacing="4" Padding="16,16,16,14">
                         <Label Text="Saldo atual em caixa (Realizado)" FontSize="11.5" TextColor="#5B6470" />
                         <Label x:Name="CardSaldoAtual" Text="R$ 0,00" FontSize="28" FontAttributes="Bold" TextColor="#1E2124" />
