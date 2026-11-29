@@ -11,6 +11,12 @@ using Trans_logi.Views.Financeiro;
 using Trans_logi.Views.Frota;
 using Trans_logi.Views.Viagens;
 using Trans_logi.Views.Equipe;
+using Trans_logi.Services.Equipe;
+using Trans_logi.Services.Notifications;
+
+#if ANDROID
+using Plugin.FirebasePushNotifications;
+#endif
 
 namespace Trans_logi
 {
@@ -29,9 +35,12 @@ namespace Trans_logi
                     fonts.AddFont("IBMPlexSans-Regular.ttf", "IBMPlexSans");
                     fonts.AddFont("IBMPlexSans-Medium.ttf", "IBMPlexSansMedium");
                 });
+#if ANDROID
+            builder.UseFirebasePushNotifications();
+#endif
 
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif 
 
             builder.Services.AddSingleton(provider => new Client(
@@ -52,6 +61,13 @@ namespace Trans_logi
             builder.Services.AddTransient<FrotaPage>();
             builder.Services.AddTransient<ViagensPage>();
             builder.Services.AddTransient<EquipePage>();
+            builder.Services.AddSingleton<IEquipeService, EquipeService>();
+
+#if ANDROID
+            builder.Services.AddSingleton<IPushService, PushService>();
+#else
+builder.Services.AddSingleton<IPushService, NullPushService>();
+#endif
 
             return builder.Build();
         }

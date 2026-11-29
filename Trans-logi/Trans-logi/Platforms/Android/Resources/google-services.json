@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "369732574122",
+    "project_id": "trans-logi-fb51d",
+    "storage_bucket": "trans-logi-fb51d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:369732574122:android:d1b091e616311e8a0de9d3",
+        "android_client_info": {
+          "package_name": "com.companyname.Trans_logi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIs_oOjmkmCCMzOwptG-faysoW16EG9mE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
