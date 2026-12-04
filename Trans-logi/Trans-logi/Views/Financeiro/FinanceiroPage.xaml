@@ -274,7 +274,7 @@
                     <VerticalStackLayout Spacing="5">
                     <Label Text="Categoria" Style="{StaticResource CampoLabel}" />
                     <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
-                        <Picker x:Name="MovCategoria" Style="{StaticResource CampoPicker}" />
+                        <Picker x:Name="MovCategoria" Style="{StaticResource CampoPicker}" SelectedIndexChanged="OnCategoriaChanged" />
                     </Border>
                 </VerticalStackLayout>
                     <VerticalStackLayout Grid.Column="1" Spacing="5">
@@ -307,6 +307,13 @@
                     <Label Text="Vincular à viagem (opcional)" Style="{StaticResource CampoLabel}" />
                     <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
                         <Picker x:Name="MovViagem" Style="{StaticResource CampoPicker}" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout x:Name="MovLitrosBox" IsVisible="False" Spacing="5">
+                    <Label Text="Litros abastecidos (opcional)" Style="{StaticResource CampoLabel}" />
+                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                        <Entry x:Name="MovLitros" Style="{StaticResource CampoEntry}" Keyboard="Numeric" Placeholder="Ex: 320" />
                     </Border>
                 </VerticalStackLayout>
                 <Border StrokeShape="RoundRectangle 9" StrokeThickness="1" Stroke="#E2E1D9" StrokeDashArray="3,3" BackgroundColor="White" Padding="10">

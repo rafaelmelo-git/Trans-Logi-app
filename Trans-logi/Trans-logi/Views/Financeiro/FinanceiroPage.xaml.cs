@@ -8,6 +8,7 @@ using Trans_logi.Models;
 using Trans_logi.Helpers;
 using Trans_logi.Services.Auth;
 using Trans_logi.Services.Financeiro;
+using Trans_logi.Services.Viagens;
 using MauiPath = Microsoft.Maui.Controls.Shapes.Path;
 using RoundRectangle = Microsoft.Maui.Controls.Shapes.RoundRectangle;
 using PathGeometryConverter = Microsoft.Maui.Controls.Shapes.PathGeometryConverter;
@@ -18,25 +19,29 @@ namespace Trans_logi.Views.Financeiro;
 public partial class FinanceiroPage : ContentPage
 {
     private readonly IFinanceiroService _financeiroService;
+    private readonly IViagemService _viagemService;
+    private List<ViagemOpcao> _opcoesViagem = new();
     private TipoMovimentacao _tipoAtual = TipoMovimentacao.Despesa;
     private StatusTransacao _statusAtual = StatusTransacao.Pendente;
     private string? _caminhoComprovanteAtual;
     private string _filtroAtual = "todas";
 
     public FinanceiroPage() : this(
-        IPlatformApplication.Current!.Services.GetRequiredService<IFinanceiroService>())
+        IPlatformApplication.Current!.Services.GetRequiredService<IFinanceiroService>(),
+        IPlatformApplication.Current!.Services.GetRequiredService<IViagemService>())
     {
     }
 
-    public FinanceiroPage(IFinanceiroService financeiroService)
+    public FinanceiroPage(IFinanceiroService financeiroService, IViagemService viagemService)
     {
         InitializeComponent();
         Motion.AttachPressFeedback(this);
         _financeiroService = financeiroService;
+        _viagemService = viagemService;
 
         MovCategoria.ItemsSource = new List<string> { "Frete", "Combustível", "Pedágio", "Manutenção", "Salário", "Geral" };
         MovForma.ItemsSource = new List<string> { "Pix", "Boleto", "Transferência TED", "Cartão corporativo", "Dinheiro" };
-        MovViagem.ItemsSource = new List<string> { "Nenhuma", "Belo Horizonte → São Paulo", "Uberlândia → Rio de Janeiro" };
+        MovViagem.ItemsSource = new List<string> { "Nenhuma" };   // as viagens reais são carregadas em OnAppearing
 
         FinQtd.Text = "24";
         FinValor.Text = "3150";
@@ -56,68 +61,12 @@ public partial class FinanceiroPage : ContentPage
 
         try
         {
-#if DEBUG
-            // Só em desenvolvimento: popula o banco com movimentações de exemplo se estiver vazio.
-            await InicializarDadosSeNecessarioAsync();
-#endif
+            await CarregarOpcoesViagemAsync();
             await CarregarDadosAsync();
         }
         catch (Exception ex)
         {
             Toast.Mostrar($"Erro ao carregar dados: {ex.Message}");
-        }
-    }
-
-    private async Task InicializarDadosSeNecessarioAsync()
-    {
-        var existentes = await _financeiroService.ListarMovimentacoesAsync();
-        if (existentes.Count == 0)
-        {
-            // Seed inicial com dados realistas de logística
-            await _financeiroService.RegistrarMovimentacaoAsync(new MovimentacaoFinanceira
-            {
-                Tipo = TipoMovimentacao.Receita,
-                Descricao = "Frete BH → SP",
-                Valor = 4200.00m,
-                Categoria = "Frete",
-                FormaPagamento = "Pix",
-                Status = StatusTransacao.Pago,
-                DataPagamento = DateTime.Today.AddDays(-2),
-                ViagemDescricao = "Belo Horizonte → São Paulo"
-            });
-
-            await _financeiroService.RegistrarMovimentacaoAsync(new MovimentacaoFinanceira
-            {
-                Tipo = TipoMovimentacao.Despesa,
-                Descricao = "Diesel — posto Ipiranga",
-                Valor = 980.00m,
-                Categoria = "Combustível",
-                FormaPagamento = "Cartão corporativo",
-                Status = StatusTransacao.Pago,
-                DataPagamento = DateTime.Today.AddDays(-1)
-            });
-
-            await _financeiroService.RegistrarMovimentacaoAsync(new MovimentacaoFinanceira
-            {
-                Tipo = TipoMovimentacao.Despesa,
-                Descricao = "Pedágio Rodovia Fernão Dias",
-                Valor = 214.50m,
-                Categoria = "Pedágio",
-                FormaPagamento = "Cartão corporativo",
-                Status = StatusTransacao.Pago,
-                DataPagamento = DateTime.Today.AddDays(-1)
-            });
-
-            await _financeiroService.RegistrarMovimentacaoAsync(new MovimentacaoFinanceira
-            {
-                Tipo = TipoMovimentacao.Despesa,
-                Descricao = "Manutenção — troca de óleo",
-                Valor = 620.00m,
-                Categoria = "Manutenção",
-                FormaPagamento = "Transferência TED",
-                Status = StatusTransacao.Pendente,
-                DataVencimento = DateTime.Today.AddDays(5)
-            });
         }
     }
 
@@ -345,6 +294,36 @@ public partial class FinanceiroPage : ContentPage
 
     private void OnFecharPainel(object? sender, EventArgs e) => Painel.Fechar(Overlay);
 
+    // US09: o seletor "Vincular à viagem" usa as viagens reais da empresa (as mais recentes primeiro).
+    private async Task CarregarOpcoesViagemAsync()
+    {
+        try
+        {
+            _opcoesViagem = await _viagemService.ListarOpcoesAsync();
+
+            var itens = new List<string> { "Nenhuma" };
+            itens.AddRange(_opcoesViagem.Select(o => o.Texto));
+
+            MovViagem.ItemsSource = itens;
+            MovViagem.SelectedIndex = 0;
+        }
+        catch (Exception ex)
+        {
+            // Sem as viagens o formulário continua funcionando: o seletor fica só com "Nenhuma".
+            System.Diagnostics.Debug.WriteLine($"[Financeiro] Não foi possível carregar as viagens: {ex.Message}");
+        }
+    }
+
+    // Litros só aparecem para a categoria Combustível.
+    private void OnCategoriaChanged(object? sender, EventArgs e)
+    {
+        var combustivel = MovCategoria.SelectedItem?.ToString() == "Combustível";
+        MovLitrosBox.IsVisible = combustivel;
+
+        if (!combustivel)
+            MovLitros.Text = string.Empty;
+    }
+
     private void OnFundoTapped(object? sender, TappedEventArgs e) => Painel.Fechar(Overlay);
 
     private async void OnExportar(object? sender, EventArgs e)
@@ -471,8 +450,23 @@ public partial class FinanceiroPage : ContentPage
 
         var categoria = MovCategoria.SelectedItem?.ToString() ?? "Geral";
         var forma = MovForma.SelectedItem?.ToString() ?? "Pix";
-        var viagem = MovViagem.SelectedItem?.ToString();
-        if (viagem == "Nenhuma") viagem = null;
+        var indiceViagem = MovViagem.SelectedIndex;
+        var viagem = indiceViagem > 0 && indiceViagem <= _opcoesViagem.Count
+            ? _opcoesViagem[indiceViagem - 1]
+            : null;
+
+        decimal? litros = null;
+        if (MovLitrosBox.IsVisible && !string.IsNullOrWhiteSpace(MovLitros.Text))
+        {
+            if (!Formato.TentarDecimal(MovLitros.Text, out var litrosNumero) || litrosNumero <= 0)
+            {
+                MovValorErroTexto.Text = "Informe os litros abastecidos (maior que zero).";
+                MovValorErro.IsVisible = true;
+                return;
+            }
+
+            litros = litrosNumero;
+        }
 
         var mov = new MovimentacaoFinanceira
         {
@@ -484,7 +478,9 @@ public partial class FinanceiroPage : ContentPage
             Status = _statusAtual,
             DataVencimento = _statusAtual == StatusTransacao.Pendente ? (MovVencimento.Date ?? DateTime.Today) : null,
             DataPagamento = _statusAtual == StatusTransacao.Pago ? (MovDataPag.Date ?? DateTime.Today) : null,
-            ViagemDescricao = viagem,
+            ViagemDescricao = viagem?.Texto,
+            ViagemId = viagem?.Id,
+            Litros = litros,
             ComprovanteCaminho = _caminhoComprovanteAtual
         };
 
@@ -498,7 +494,8 @@ public partial class FinanceiroPage : ContentPage
         }
         catch (Exception ex)
         {
-            Toast.Mostrar($"Erro ao salvar movimentação: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"[Financeiro] Falha ao salvar movimentação: {ex}");
+            Toast.Mostrar("Não foi possível salvar. Verifique a conexão e as permissões e tente de novo.");
         }
     }
 
@@ -509,6 +506,8 @@ public partial class FinanceiroPage : ContentPage
         MovCategoria.SelectedIndex = 0;
         MovForma.SelectedIndex = 0;
         MovViagem.SelectedIndex = 0;
+        MovLitros.Text = string.Empty;
+        MovLitrosBox.IsVisible = false;
         MovValorErro.IsVisible = false;
         AnexoLabel.Text = "Anexar comprovante (câmera ou galeria)";
         _caminhoComprovanteAtual = null;

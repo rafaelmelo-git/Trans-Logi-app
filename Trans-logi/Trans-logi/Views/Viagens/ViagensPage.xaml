@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ctrl="clr-namespace:Trans_logi.Controls"
+             xmlns:model="clr-namespace:Trans_logi.Models"
              x:Class="Trans_logi.Views.Viagens.ViagensPage"
              Title="Viagens"
              BackgroundColor="White"
@@ -27,11 +28,6 @@
             <Setter Property="FontSize" Value="13" />
             <Setter Property="TextColor" Value="#1E2124" />
             <Setter Property="TitleColor" Value="#9AA0A8" />
-            <Setter Property="BackgroundColor" Value="Transparent" />
-        </Style>
-        <Style x:Key="CampoData" TargetType="DatePicker">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="TextColor" Value="#1E2124" />
             <Setter Property="BackgroundColor" Value="Transparent" />
         </Style>
         <Style x:Key="BtnPrimario" TargetType="Button">
@@ -60,15 +56,6 @@
             <Setter Property="HeightRequest" Value="44" />
             <Setter Property="Margin" Value="0,14,0,0" />
         </Style>
-        <Style x:Key="BtnToggle" TargetType="Button">
-            <Setter Property="BackgroundColor" Value="White" />
-            <Setter Property="BorderColor" Value="#E2E1D9" />
-            <Setter Property="BorderWidth" Value="1" />
-            <Setter Property="TextColor" Value="#5B6470" />
-            <Setter Property="FontSize" Value="12.5" />
-            <Setter Property="CornerRadius" Value="9" />
-            <Setter Property="HeightRequest" Value="40" />
-        </Style>
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*,Auto">
@@ -77,71 +64,66 @@
 
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="12" Padding="16,16,16,96">
-            <HorizontalStackLayout Spacing="8" Margin="0,0,0,4">
-                <Border x:Name="ChipTodas" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1E2124" BackgroundColor="#1E2124" Padding="12,6">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer CommandParameter="todas" Tapped="OnChipTapped" />
-                    </Border.GestureRecognizers>
-                    <Label x:Name="ChipTodasLabel" Text="Todas" FontSize="12" FontAttributes="Bold" TextColor="White" />
-                </Border>
-                <Border x:Name="ChipAndamento" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer CommandParameter="andamento" Tapped="OnChipTapped" />
-                    </Border.GestureRecognizers>
-                    <Label x:Name="ChipAndamentoLabel" Text="Em andamento" FontSize="12" FontAttributes="None" TextColor="#5B6470" />
-                </Border>
-                <Border x:Name="ChipConcluidas" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer CommandParameter="concluida" Tapped="OnChipTapped" />
-                    </Border.GestureRecognizers>
-                    <Label x:Name="ChipConcluidasLabel" Text="Concluídas" FontSize="12" FontAttributes="None" TextColor="#5B6470" />
-                </Border>
-            </HorizontalStackLayout>
 
-            <VerticalStackLayout x:Name="ListaViagens" Spacing="0">
-                <Border StyleId="andamento" StrokeThickness="0" BackgroundColor="Transparent" Padding="0">
-                    <VerticalStackLayout>
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,11">
-                            <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
-                                <Path Data="M 4 19 A 2 2 0 1 0 8 19 A 2 2 0 1 0 4 19 Z M 16 5 A 2 2 0 1 0 20 5 A 2 2 0 1 0 16 5 Z M 8 19 h 7 a 3 3 0 0 0 3 -3 a 3 3 0 0 0 -3 -3 H 9 a 3 3 0 0 1 -3 -3 a 3 3 0 0 1 3 -3 h 7" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
-                            </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="0">
-                                <Label Text="Belo Horizonte → São Paulo" FontSize="13.5" TextColor="#1E2124" />
-                                <Label Text="Scania R450 · Hodômetro inicial 189.410 km" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
-                                <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#FBF2DA" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
-                                    <Label Text="Em andamento" FontSize="10" TextColor="#8A6300" />
-                                </Border>
-                            </VerticalStackLayout>
-                        </Grid>
-                        <BoxView HeightRequest="1" Color="#E2E1D9" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border StyleId="concluida" StrokeThickness="0" BackgroundColor="Transparent" Padding="0">
-                    <VerticalStackLayout>
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="0,11">
-                            <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
-                                <Path Data="M 4 19 A 2 2 0 1 0 8 19 A 2 2 0 1 0 4 19 Z M 16 5 A 2 2 0 1 0 20 5 A 2 2 0 1 0 16 5 Z M 8 19 h 7 a 3 3 0 0 0 3 -3 a 3 3 0 0 0 -3 -3 H 9 a 3 3 0 0 1 -3 -3 a 3 3 0 0 1 3 -3 h 7" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
-                            </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="0">
-                                <Label Text="Uberlândia → Rio de Janeiro" FontSize="13.5" TextColor="#1E2124" />
-                                <Label Text="Iveco Tector · 620 km rodados" FontSize="11.5" TextColor="#5B6470" Margin="0,2,0,0" />
-                                <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="#E7F1EC" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
-                                    <Label Text="Concluída" FontSize="10" TextColor="#2E7D5B" />
-                                </Border>
-                            </VerticalStackLayout>
-                        </Grid>
-                        <BoxView HeightRequest="1" Color="#E2E1D9" />
-                    </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
+                <HorizontalStackLayout Spacing="8" Margin="0,0,0,4">
+                    <Border x:Name="ChipTodas" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#1E2124" BackgroundColor="#1E2124" Padding="12,6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="todas" Tapped="OnChipTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="ChipTodasLabel" Text="Todas" FontSize="12" FontAttributes="Bold" TextColor="White" />
+                    </Border>
+                    <Border x:Name="ChipAndamento" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="andamento" Tapped="OnChipTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="ChipAndamentoLabel" Text="Em andamento" FontSize="12" TextColor="#5B6470" />
+                    </Border>
+                    <Border x:Name="ChipConcluidas" StrokeShape="RoundRectangle 16" StrokeThickness="1" Stroke="#E2E1D9" BackgroundColor="White" Padding="12,6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="concluida" Tapped="OnChipTapped" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="ChipConcluidasLabel" Text="Concluídas" FontSize="12" TextColor="#5B6470" />
+                    </Border>
+                </HorizontalStackLayout>
 
-            <Button Text="Abrir nova viagem" Style="{StaticResource BtnSecundario}" Clicked="OnAbrirViagem" />
-            <Button Text="Fechar viagem em andamento" Style="{StaticResource BtnSecundario}" Clicked="OnAbrirFechamento" />
+                <ActivityIndicator x:Name="Spinner" IsRunning="False" IsVisible="False" Color="#1E2124" HeightRequest="24" />
+
+                <VerticalStackLayout x:Name="ListaViagens" Spacing="0">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="model:ViagemCard">
+                            <Border StrokeThickness="0" BackgroundColor="Transparent" Padding="0">
+                                <VerticalStackLayout>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,11">
+                                        <Border Grid.Column="0" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" WidthRequest="36" HeightRequest="36" VerticalOptions="Start">
+                                            <Path Data="M 4 19 A 2 2 0 1 0 8 19 A 2 2 0 1 0 4 19 Z M 16 5 A 2 2 0 1 0 20 5 A 2 2 0 1 0 16 5 Z M 8 19 h 7 a 3 3 0 0 0 3 -3 a 3 3 0 0 0 -3 -3 H 9 a 3 3 0 0 1 -3 -3 a 3 3 0 0 1 3 -3 h 7" Aspect="None" Stroke="#1E2124" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.7" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="0">
+                                            <Label Text="{Binding Titulo}" FontSize="13.5" TextColor="#1E2124" />
+                                            <Label Text="{Binding Detalhe}" FontSize="11.5" LineHeight="1.35" TextColor="#5B6470" Margin="0,2,0,0" />
+                                            <Border StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="{Binding CorFundo}" Padding="8,2" HorizontalOptions="Start" Margin="0,4,0,0">
+                                                <Label Text="{Binding StatusTexto}" FontSize="10" TextColor="{Binding CorTexto}" />
+                                            </Border>
+                                            <Label Text="{Binding Resultado}" IsVisible="{Binding TemResultado}" TextColor="{Binding CorResultado}" FontSize="11.5" FontAttributes="Bold" Margin="0,4,0,0" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                    <BoxView HeightRequest="1" Color="#E2E1D9" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label x:Name="SemViagens" IsVisible="False" Text="Nenhuma viagem neste filtro." FontSize="12" TextColor="#5B6470" HorizontalOptions="Center" Margin="0,12" />
+
+                <Button Text="Abrir nova viagem" Style="{StaticResource BtnSecundario}" Clicked="OnAbrirViagem" />
+                <Button Text="Fechar viagem em andamento" Style="{StaticResource BtnSecundario}" Margin="0" Clicked="OnAbrirFechamento" />
+                <Button x:Name="BtnRota" Text="Cadastrar rota" Style="{StaticResource BtnSecundario}" Margin="0" Clicked="OnAbrirRota" />
             </VerticalStackLayout>
         </ScrollView>
 
-
         <ctrl:BottomNavBar Grid.Row="2" Active="Viagens" />
+
+        <ctrl:ToastView x:Name="Toast" Grid.Row="1" VerticalOptions="End" />
 
         <Grid x:Name="Overlay" Grid.RowSpan="3" IsVisible="False">
             <BoxView Color="Black" Opacity="0.45">
@@ -149,84 +131,137 @@
                     <TapGestureRecognizer Tapped="OnFundoTapped" />
                 </BoxView.GestureRecognizers>
             </BoxView>
-        <Border x:Name="PainelAbrir" IsVisible="False" VerticalOptions="End" StrokeShape="RoundRectangle 20,20,0,0" StrokeThickness="0" BackgroundColor="White" Padding="0">
-            <ScrollView>
-                <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
-                    <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
-                    <Label Text="Abrir viagem" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
-                    <VerticalStackLayout Spacing="5">
-                    <Label Text="Veículo" Style="{StaticResource CampoLabel}" />
-                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
-                        <Picker x:Name="VeiculoPicker" Style="{StaticResource CampoPicker}" />
-                    </Border>
-                </VerticalStackLayout>
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Rota" Style="{StaticResource CampoLabel}" />
-                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
-                        <Picker x:Name="RotaPicker" Style="{StaticResource CampoPicker}" />
-                    </Border>
-                </VerticalStackLayout>
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Motorista" Style="{StaticResource CampoLabel}" />
-                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
-                        <Picker x:Name="MotoristaPicker" Style="{StaticResource CampoPicker}" />
-                    </Border>
-                </VerticalStackLayout>
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Hodômetro inicial (km)" Style="{StaticResource CampoLabel}" />
-                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
-                        <Entry x:Name="HodInicialNovo" Style="{StaticResource CampoEntry}" Keyboard="Numeric" Placeholder="189410" />
-                    </Border>
-                </VerticalStackLayout>
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
-                    <Button Text="Cancelar" Style="{StaticResource BtnGhost}" Clicked="OnFecharPainel" />
-                    <Button Grid.Column="1" Text="Abrir viagem" Style="{StaticResource BtnPrimario}" Clicked="OnConfirmarAbertura" />
-                </Grid>
-                </VerticalStackLayout>
-            </ScrollView>
-        </Border>
-        <Border x:Name="PainelFechar" IsVisible="False" VerticalOptions="End" StrokeShape="RoundRectangle 20,20,0,0" StrokeThickness="0" BackgroundColor="White" Padding="0">
-            <ScrollView>
-                <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
-                    <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
-                    <Label Text="Fechar viagem" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
-                    <VerticalStackLayout Spacing="5">
-                    <Label Text="Viagem" Style="{StaticResource CampoLabel}" />
-                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
-                        <Picker x:Name="ViagemFecharPicker" Style="{StaticResource CampoPicker}" />
-                    </Border>
-                </VerticalStackLayout>
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Hodômetro inicial" Style="{StaticResource CampoLabel}" />
-                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="#EAEAE4">
-                        <Entry x:Name="HodInicialFixo" Style="{StaticResource CampoEntry}" IsReadOnly="True" FontAttributes="Bold" Text="189.410 km" />
-                    </Border>
-                </VerticalStackLayout>
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Hodômetro final (km)" Style="{StaticResource CampoLabel}" />
-                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
-                        <Entry x:Name="HodFinal" Style="{StaticResource CampoEntry}" Keyboard="Numeric" Placeholder="189996" TextChanged="OnHodFinalChanged" />
-                    </Border>
-                </VerticalStackLayout>
-                <HorizontalStackLayout x:Name="HodErro" IsVisible="False" Spacing="4">
-                    <Path Data="M 10.3 3.9 L 1.8 18 a 2 2 0 0 0 1.7 3 h 17 a 2 2 0 0 0 1.7 -3 L 13.7 3.9 a 2 2 0 0 0 -3.4 0 Z M 12 9 v 4 M 12 17 h 0.01" Aspect="None" Stroke="#B23A2E" StrokeThickness="1.8" StrokeLineCap="Round" StrokeLineJoin="Round" WidthRequest="24" HeightRequest="24" Scale="0.55" HorizontalOptions="Center" VerticalOptions="Center" />
-                    <Label x:Name="HodErroTexto" Text="O hodômetro final deve ser maior que o inicial (189.410 km)." FontSize="11.5" TextColor="#B23A2E" VerticalOptions="Center" />
-                </HorizontalStackLayout>
-                <VerticalStackLayout x:Name="HodResultadoBox" Spacing="5">
-                    <Label Text="Quilometragem rodada (calculado)" Style="{StaticResource CampoLabel}" />
-                    <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="#EAEAE4">
-                        <Entry x:Name="HodResultado" Style="{StaticResource CampoEntry}" IsReadOnly="True" FontAttributes="Bold" />
-                    </Border>
-                </VerticalStackLayout>
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
-                    <Button Text="Cancelar" Style="{StaticResource BtnGhost}" Clicked="OnFecharPainel" />
-                    <Button x:Name="BtnConcluir" Grid.Column="1" Text="Concluir viagem" Style="{StaticResource BtnPrimario}" Clicked="OnConcluirViagem" IsEnabled="False" Opacity="0.4" />
-                </Grid>
-                </VerticalStackLayout>
-            </ScrollView>
-        </Border>
-        </Grid>
 
-        <ctrl:ToastView x:Name="Toast" Grid.Row="1" VerticalOptions="End" />
+            <!-- ============ Abrir viagem ============ -->
+            <Border x:Name="PainelAbrir" IsVisible="False" VerticalOptions="End" StrokeShape="RoundRectangle 20,20,0,0" StrokeThickness="0" BackgroundColor="White" Padding="0">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
+                        <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
+                        <Label Text="Abrir viagem" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Veículo (somente disponíveis)" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Picker x:Name="VeiculoPicker" Style="{StaticResource CampoPicker}" Title="Escolha o veículo" SelectedIndexChanged="OnVeiculoChanged" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Rota" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Picker x:Name="RotaPicker" Style="{StaticResource CampoPicker}" Title="Escolha a rota" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout x:Name="MotoristaBox" Spacing="5">
+                            <Label Text="Motorista" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Picker x:Name="MotoristaPicker" Style="{StaticResource CampoPicker}" Title="Escolha o motorista" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Label x:Name="MotoristaFixo" IsVisible="False" FontSize="12.5" TextColor="#1E2124" />
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Hodômetro inicial (km)" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Entry x:Name="KmInicial" Style="{StaticResource CampoEntry}" Keyboard="Numeric" Placeholder="Ex: 189410" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Label x:Name="AbrirAviso" IsVisible="False" FontSize="11.5" TextColor="#8A6300" />
+                        <Label x:Name="AbrirErro" IsVisible="False" FontSize="11.5" TextColor="#B23A2E" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                            <Button Text="Cancelar" Style="{StaticResource BtnGhost}" Clicked="OnFecharPainel" />
+                            <Button x:Name="BtnConfirmarAbertura" Grid.Column="1" Text="Abrir viagem" Style="{StaticResource BtnPrimario}" Clicked="OnConfirmarAbertura" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+
+            <!-- ============ Fechar viagem ============ -->
+            <Border x:Name="PainelFechar" IsVisible="False" VerticalOptions="End" StrokeShape="RoundRectangle 20,20,0,0" StrokeThickness="0" BackgroundColor="White" Padding="0">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
+                        <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
+                        <Label Text="Fechar viagem" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Viagem em andamento" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Picker x:Name="ViagemFecharPicker" Style="{StaticResource CampoPicker}" Title="Escolha a viagem" SelectedIndexChanged="OnViagemFecharChanged" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Hodômetro inicial" Style="{StaticResource CampoLabel}" />
+                            <Border StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#EAEAE4" Padding="12,11">
+                                <Label x:Name="KmInicialInfo" Text="—" FontSize="13" FontAttributes="Bold" TextColor="#1E2124" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Hodômetro final (km)" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Entry x:Name="HodFinal" Style="{StaticResource CampoEntry}" Keyboard="Numeric" Placeholder="Ex: 189996" TextChanged="OnHodFinalChanged" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Label x:Name="HodErro" IsVisible="False" FontSize="11.5" TextColor="#B23A2E" />
+
+                        <Border x:Name="HodResultadoBox" IsVisible="False" StrokeShape="RoundRectangle 9" StrokeThickness="0" BackgroundColor="#E7F1EC" Padding="12,10">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Quilometragem rodada (calculada)" FontSize="11" TextColor="#2E7D5B" />
+                                <Label x:Name="HodResultado" FontSize="15" FontAttributes="Bold" TextColor="#2E7D5B" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                            <Button Text="Cancelar" Style="{StaticResource BtnGhost}" Clicked="OnFecharPainel" />
+                            <Button x:Name="BtnConcluir" Grid.Column="1" Text="Concluir viagem" Style="{StaticResource BtnPrimario}" IsEnabled="False" Clicked="OnConcluirViagem" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+
+            <!-- ============ Cadastrar rota ============ -->
+            <Border x:Name="PainelRota" IsVisible="False" VerticalOptions="End" StrokeShape="RoundRectangle 20,20,0,0" StrokeThickness="0" BackgroundColor="White" Padding="0">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="12" Padding="20,14,20,22">
+                        <BoxView WidthRequest="36" HeightRequest="4" CornerRadius="2" Color="#E2E1D9" HorizontalOptions="Center" />
+                        <Label Text="Cadastrar rota" FontSize="15.5" FontAttributes="Bold" TextColor="#1E2124" />
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Origem (cidade/UF)" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Entry x:Name="RotaOrigem" Style="{StaticResource CampoEntry}" Placeholder="Belo Horizonte/MG" MaxLength="80" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Destino (cidade/UF)" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Entry x:Name="RotaDestino" Style="{StaticResource CampoEntry}" Placeholder="São Paulo/SP" MaxLength="80" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Distância estimada (km, opcional)" Style="{StaticResource CampoLabel}" />
+                            <Border Style="{StaticResource CampoBox}" StrokeShape="RoundRectangle 9" BackgroundColor="White">
+                                <Entry x:Name="RotaDistancia" Style="{StaticResource CampoEntry}" Keyboard="Numeric" Placeholder="586" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Label x:Name="RotaErro" IsVisible="False" FontSize="11.5" TextColor="#B23A2E" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                            <Button Text="Cancelar" Style="{StaticResource BtnGhost}" Clicked="OnFecharPainel" />
+                            <Button x:Name="BtnSalvarRota" Grid.Column="1" Text="Salvar rota" Style="{StaticResource BtnPrimario}" Clicked="OnSalvarRota" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

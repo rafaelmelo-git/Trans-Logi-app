@@ -37,6 +37,12 @@ public class MovimentacaoFinanceira
     [MaxLength(200)]
     public string? ViagemDescricao { get; set; }
 
+    // Vínculo real com a viagem (US09). ViagemDescricao guarda só o texto mostrado na lista.
+    public long? ViagemId { get; set; }
+
+    // Litros abastecidos (só faz sentido na categoria Combustível). Alimenta o consumo km/l (US10).
+    public decimal? Litros { get; set; }
+
     public Guid? DividaId { get; set; }
 
     public int? NumeroParcela { get; set; }

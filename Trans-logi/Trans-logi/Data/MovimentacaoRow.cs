@@ -45,6 +45,12 @@ public class MovimentacaoRow : BaseModel
     [Column("viagem_descricao")]
     public string? ViagemDescricao { get; set; }
 
+    [Column("viagem_id")]
+    public long? ViagemId { get; set; }
+
+    [Column("litros")]
+    public decimal? Litros { get; set; }
+
     [Column("divida_id")]
     public Guid? DividaId { get; set; }
 
@@ -64,6 +70,8 @@ public class MovimentacaoRow : BaseModel
         DataPagamento = Texto(m.DataPagamento),
         ComprovanteCaminho = m.ComprovanteCaminho,
         ViagemDescricao = m.ViagemDescricao,
+        ViagemId = m.ViagemId,
+        Litros = m.Litros,
         DividaId = m.DividaId,
         NumeroParcela = m.NumeroParcela
     };
@@ -81,6 +89,8 @@ public class MovimentacaoRow : BaseModel
         DataPagamento = Data(DataPagamento),
         ComprovanteCaminho = ComprovanteCaminho,
         ViagemDescricao = ViagemDescricao,
+        ViagemId = ViagemId,
+        Litros = Litros,
         DividaId = DividaId,
         NumeroParcela = NumeroParcela
     };
